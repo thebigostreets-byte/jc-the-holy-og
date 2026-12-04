@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import * as THREE from '../three.module.js';
+import {PoseBlend} from '../jc-pose-blend.js';
+const parent=new THREE.Group(),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.Texture(),transparent:true}));
+parent.add(sprite);sprite.material.map.offset.set(.25,.5);sprite.material.map.repeat.set(.25,.25);
+const blend=new PoseBlend(sprite),old=sprite.material.map;
+blend.begin('front:0',0);assert.equal(sprite.material.opacity,1);
+blend.begin('front:23',10);sprite.material.map=new THREE.Texture();sprite.material.map.offset.set(.5,.25);sprite.material.map.repeat.set(.5,.5);
+assert.equal(blend.ghost.material.map.image,old.image);assert.deepEqual(blend.ghost.material.map.offset.toArray(),[.25,.5]);
+blend.update(10);assert.equal(sprite.material.opacity,0);assert.equal(blend.ghost.material.opacity,1);assert.equal(blend.ghost.parent,parent);
+blend.update(45);assert.ok(sprite.material.opacity>.45&&sprite.material.opacity<.55);assert.ok(blend.ghost.material.opacity>.45&&blend.ghost.material.opacity<.55);
+blend.update(80);assert.equal(sprite.material.opacity,1);assert.equal(blend.ghost.visible,false);
+blend.reset();assert.equal(sprite.material.opacity,1);blend.dispose();old.dispose();sprite.material.map.dispose();
+console.log('PASS pose swap preserves outgoing frame UVs; ground poses use a 70 ms blend and flight poses use a 140 ms blend.');

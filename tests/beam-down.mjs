@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import * as THREE from '../three.module.js';
+const src=readFileSync(new URL('../jc-map-game.js',import.meta.url),'utf8');
+let strikes=0,beams=[],damage=0,ground=10;
+const state=vm.createContext({THREE,flying:true,flightHeight:250,descending:1,terrainY:10,lastGround:0,performance:{now:()=>1000},player:{position:new THREE.Vector3(4,260,8)},clearSpot:(x,z)=>[x,z],groundAt:()=>ground,coarseDevice:true,craterSystem:null,createCraterSystem:()=>({strike(){strikes++;ground-=3.2;}}),terrainHeightCache:new Map(),velocity:new THREE.Vector3(5,-20,8),setFlight(){},showPose(){},effects:()=>({beam:(a,b,c,options)=>beams.push(options)}),cinematicLook:{impact(){}},ringAt(){},moveSouls(){},nearbyBuildings:(r,n)=>Array(n).fill({}),game:{destroy(){damage++;}},refreshFootprints(){},npcSystem:{signal(){}},feedback(){}});
+vm.runInContext(src.slice(src.indexOf('function beamDown()'),src.indexOf('function stabilizeAfterTeleport')),state);
+state.beamDown();assert.equal(state.flightHeight,0);assert.equal(state.descending,0);assert.equal(state.player.position.y,6.8);assert.equal(state.velocity.length(),0);assert.equal(strikes,1);assert.equal(damage,2);assert.equal(beams[0].duration,180);assert.ok(beams.every(b=>b.width>=1.35));
+state.flying=false;state.beamDown();assert.equal(strikes,1,'grounded input cannot repeatedly crater');
+console.log('Beam Down passed: instant landing from maximum altitude, crater grounding, strong bounded beams, and limited nearby damage.');

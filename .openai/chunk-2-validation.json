@@ -1,0 +1,214 @@
+{
+  "chunk": 2,
+  "objective": "Open the gameplay view by reducing HUD coverage; continue rendering and release fixes from candidate 455",
+  "rootCauses": [
+    "Compact HUD rules applied only to phone layouts and were overridden by release layout rules",
+    "CPU fallback spent its frame budget on nearby actor parts before considering city geometry",
+    "Dense terrain used a volume bounding box that can enclose a player on slopes",
+    "Detailed proxy residency expanded to the complete mask index",
+    "One travel destination referenced a missing road ID; several regression fixtures predated tile sharding and current shader/startup wiring"
+  ],
+  "implementation": [
+    "INFO + expands full HUD on desktop and phone; Escape collapses it before opening pause",
+    "Default HUD keeps small status, radar, selected ability, one-line mission and contextual controls",
+    "Secondary statistics, persistent tips, NPC administration and music controls move to expanded HUD",
+    "Phone INFO and Pause controls have separate 44px touch targets; action buttons do not horizontally overflow",
+    "CPU renderer culls offscreen meshes before admission, gives visible roots turns, caps per-root work, and samples regular terrain grids at source heights",
+    "Detailed proxy limits restored to 12 low-GPU / 32 mobile / 90 desktop; whole-city LOD unchanged",
+    "Skyneedle viewpoint references actual road 81720 at its unchanged mapped coordinate",
+    "Regression fixtures now validate explicit loading modes, conditional home backing, fixed tile-shard routing and local shard hashes"
+  ],
+  "files": [
+    "jc-map-game.js",
+    "release-game.css",
+    "cpu-renderer.js",
+    "map-engine-mobile.js",
+    "city-play-zones.js",
+    "scripts/validate-worker.mjs",
+    "tests/cpu-renderer.mjs",
+    "tests/city-load-budget.mjs",
+    "tests/city-streaming.mjs",
+    "tests/city-facade-finish.mjs",
+    "tests/device-worker.mjs",
+    "tests/release-cache.mjs"
+  ],
+  "validation": {
+    "suites": [
+      {
+        "test": "cpu-renderer",
+        "passed": true
+      },
+      {
+        "test": "cpu-cinematic",
+        "passed": true
+      },
+      {
+        "test": "city-traffic",
+        "passed": true
+      },
+      {
+        "test": "facade-load-recovery",
+        "passed": true
+      },
+      {
+        "test": "photo-facade-loading",
+        "passed": true
+      },
+      {
+        "test": "facade-texture-budget",
+        "passed": true
+      },
+      {
+        "test": "release-experience",
+        "passed": true
+      },
+      {
+        "test": "mission-first-session",
+        "passed": true
+      },
+      {
+        "test": "hud-model",
+        "passed": true
+      },
+      {
+        "test": "mobile-weapon-controls",
+        "passed": true
+      },
+      {
+        "test": "standard-controller",
+        "passed": true
+      },
+      {
+        "test": "gesture-input",
+        "passed": true
+      },
+      {
+        "test": "gameplay-regressions",
+        "passed": true
+      },
+      {
+        "test": "flight-state",
+        "passed": true
+      },
+      {
+        "test": "flight-tuning",
+        "passed": true
+      },
+      {
+        "test": "flight-input-latency",
+        "passed": true
+      },
+      {
+        "test": "mobile-startup",
+        "passed": true
+      },
+      {
+        "test": "startup-preload",
+        "passed": true
+      },
+      {
+        "test": "startup-progress-ui",
+        "passed": true
+      },
+      {
+        "test": "background-startup",
+        "passed": true
+      },
+      {
+        "test": "webgl-fallback",
+        "passed": true
+      },
+      {
+        "test": "webgl2-startup",
+        "passed": true
+      },
+      {
+        "test": "render-lifecycle",
+        "passed": true
+      },
+      {
+        "test": "predictive-streaming",
+        "passed": true
+      },
+      {
+        "test": "buffer-demand-priority",
+        "passed": true
+      },
+      {
+        "test": "local-city-assets",
+        "passed": true
+      },
+      {
+        "test": "city-streaming",
+        "passed": true
+      },
+      {
+        "test": "city-load-budget",
+        "passed": true
+      },
+      {
+        "test": "city-facade-finish",
+        "passed": true
+      },
+      {
+        "test": "release-cache",
+        "passed": true
+      },
+      {
+        "test": "performance-guardrails",
+        "passed": true
+      },
+      {
+        "test": "device-worker",
+        "passed": true
+      },
+      {
+        "test": "whole-city-distance-parity",
+        "passed": true
+      },
+      {
+        "test": "city-proxy-tiles",
+        "passed": true
+      },
+      {
+        "test": "control-upgrade",
+        "passed": true
+      }
+    ],
+    "passed": 35,
+    "total": 35,
+    "workerValidator": "passed",
+    "productionBuild": "passed; 7136 asset size/hash checks and five browser entry graphs",
+    "browser": [
+      "Desktop default compact HUD, INFO expand, Escape collapse verified",
+      "390x844 iframe phone layout: no horizontal overflow; both joysticks and action buttons retained; INFO expand/collapse verified",
+      "Final CPU view shows sampled terrain and player; coarse geometry and painter artifacts remain",
+      "Final 390x844 phone INFO and Pause targets are 44 px tall, disjoint; document overflow false; both joysticks visible"
+    ],
+    "desktopPanelArea": {
+      "selectors": "status, ability, mission, radar, street, flight, NPC readout, people and incident panels",
+      "compactPixels": 49623.6875,
+      "expandedPixels": 195024.7578125,
+      "reductionPercent": 74.55518568175378
+    },
+    "screenshots": [
+      ".openai/evidence/chunk2-compact-desktop.jpg",
+      ".openai/evidence/chunk2-compact-phone.jpg"
+    ]
+  },
+  "performance": {
+    "measured": "Selected desktop panel rectangle area only; deterministic render/stream budgets tested",
+    "unverified": [
+      "Physical Android/Safari FPS",
+      "GPU rendering/photorealism",
+      "Full-city high-speed flight benchmark"
+    ]
+  },
+  "limitations": [
+    "CPU fallback has coarse rendering and painter ordering without GPU depth/PBR; it is not the visual quality target",
+    "Original standalone STRAT geographic audit is absent. The test now explicitly checks the recorded authored size/placement envelope; independent geographic certification remains unverified."
+  ],
+  "status": "Candidate validated; native publication result is authoritative",
+  "nextPriority": "GPU/device visual and frame-time tests, continuous city rendering and flight transitions",
+  "rollbackSource": "2a556c7058aaf034cc3373c099c40bb0de0a2815"
+}

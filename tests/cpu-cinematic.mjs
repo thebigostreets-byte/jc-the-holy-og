@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import * as THREE from '../three.module.js';
+import {realismEnabled} from '../blender-realism.js';
+const source=readFileSync(new URL('../cinematic-look.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export function createCinematicLook','function createCinematicLook');
+let frames=0;
+const cpuThree={...THREE,TextureLoader:class{load(){}},WebGLRenderTarget:class{constructor(){throw Error('CPU path allocated a GPU target');}},ShaderMaterial:class{constructor(){throw Error('CPU path allocated a shader pass');}}};
+const context=vm.createContext({THREE:cpuThree,realismEnabled,createOutdoorLighting(){throw Error('CPU path initialized GPU environment lighting');}});
+vm.runInContext(source,context);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(),renderer={isCPURenderer:true,render(s,c){assert.equal(s,scene);assert.equal(c,camera);frames++;}};
+scene.add(new THREE.HemisphereLight(),new THREE.DirectionalLight());
+const look=context.createCinematicLook({scene,camera,renderer},false,{lowGpu:false});
+look.setDayMode(true);assert.equal(scene.background.getHex(),0x79a9d6);
+look.setSunrise(true);assert.equal(scene.background.getHex(),0xf9dcbc);
+look.setSunrise(false);look.setDayMode(false);assert.equal(scene.background.getHex(),0x080c1b);
+look.update();look.impact();look.setGlow(true);look.render();assert.equal(frames,1);
+console.log('PASS CPU cinematic uses shared scene/daylight/sunrise with zero GPU targets or shader passes.');

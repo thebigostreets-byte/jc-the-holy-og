@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {createFramePacer} from '../frame-pacer.js';
+const source=readFileSync('map-engine-mobile.js','utf8');
+const entry=source.slice(source.indexOf('function animate(t){'),source.indexOf('async function prepareCityScene('));
+let renders=0,updates=0,traffic=0,controls=0,visibility=0;const queue=[],reports=[];
+const visual={update(){updates++;}};
+const studio={renderFrame(){renders++;},traffic:{update(){traffic++;}},environment:visual,buildingAnchors:visual,vegasResorts:visual,stripSkyline:visual,masterStrip:visual,authenticDistrict:visual,cityBuildingDetail:visual,contactShadows:visual,persistentAerial:visual,fullWorldGeometry:visual,distantCity:visual,wholeCity:visual,lowGpuLod:visual,buildingViews:visual,neonLighting:visual,liveReflections:visual,architecturalGlass:visual};
+const window={studio,JC_MAP_PLAYING:true,JC_PRELOAD_READY:true,JC_WORLD_SCALE:1,JC_FRAME_INTERVAL:16,JC_RELEASE_PAUSED:false,JC_RELEASE_PHOTO:false};
+const context={window,document:{hidden:false,body:{classList:{contains:()=>true}}},requestAnimationFrame:fn=>queue.push(fn),contextLost:false,startInPlay:true,last:0,renderPacer:createFramePacer(),controls:{update(){controls++;}},tick(){traffic++;},streamingTick(){},updateFlightVisibility(){visibility++;},renderer:{},releaseMonitor:{frame:(_time,_renderer,stats)=>reports.push(stats)},loaded:new Map(),buildings:new Map(),particles:[],console};
+vm.runInNewContext(entry,context);
+function step(time){assert.equal(queue.length,1);queue.shift()(time);assert.equal(queue.length,1);}
+for(let t=0;t<1000;t+=16)step(t);
+const active=renders;assert(active>=60);assert(updates>0);assert(traffic>0);
+window.JC_RELEASE_PAUSED=true;const before={renders,updates,traffic,visibility};
+for(let t=1008;t<2008;t+=16)step(t);
+const paused=renders-before.renders;
+assert(paused<=5,`paused rendering should be bounded to about 4 Hz, got ${paused}`);
+assert.equal(updates,before.updates,'paused scene submits no reflection captures or visual-system updates');
+assert.equal(reports.at(-1).paused,true,'performance samples identify intentional pause cadence');
+assert.equal(traffic,before.traffic,'pause overrides stale world scale');assert.equal(visibility,before.visibility);
+window.JC_RELEASE_PHOTO=true;const photoStart=renders,controlStart=controls;
+for(let t=2016;t<3016;t+=16)step(t);
+assert(renders-photoStart>=60,'photo camera retains normal render cadence');assert(controls>controlStart,'photo orbit controls remain active');assert.equal(updates,before.updates);
+window.JC_RELEASE_PHOTO=false;window.JC_RELEASE_PAUSED=false;
+const resume=renders;step(3024);assert.equal(renders,resume+1,'resume renders immediately');assert(updates>before.updates);
+console.log(JSON.stringify({passed:true,activeFrames:active,pausedFrames:paused,pausedVisualUpdates:0,photoFrames:renders-photoStart-1,measurement:'actual render-loop invocation counts over synthetic 1-second windows; not device FPS'}));

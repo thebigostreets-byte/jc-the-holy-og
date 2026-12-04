@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../jc-map-game.js',import.meta.url),'utf8');
+const start=source.indexOf("  addEventListener('keydown', e => {");
+const end=source.indexOf("  addEventListener('keyup'",start);
+let handler,open=true,resets=0,prevented=0,settingsCalls=0;
+const context={window:{JC_RELEASE_PAUSED:false},addEventListener:(type,fn)=>handler=fn,playing:true,weaponWheel:{classList:{contains:()=>open,remove:()=>open=false}},resetInput:()=>resets++,setSettingsOpen:()=>settingsCalls++};
+vm.runInNewContext(source.slice(start,end),context);
+const event=code=>({code,repeat:false,preventDefault(){prevented++;}});
+handler(event('KeyE'));handler(event('KeyF'));handler(event('KeyQ'));
+assert.equal(open,true,'gameplay shortcuts cannot execute through the weapon picker');
+handler(event('Escape'));
+assert.equal(open,false,'Escape closes the weapon picker');
+assert.equal(resets,1);assert.equal(prevented,1);assert.equal(settingsCalls,0,'closing the picker does not open settings underneath');
+console.log('PASS weapon picker Escape dismissal and gameplay-key isolation');

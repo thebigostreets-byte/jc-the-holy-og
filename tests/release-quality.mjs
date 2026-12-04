@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+import {adaptiveResolutionStep,createReleaseMonitor} from '../hd-quality.js';
+function simulate(elapsed,interval){const state={dpr:1,since:0,samples:0,slow:0,steady:0};for(let now=elapsed;now<12000;now+=elapsed)adaptiveResolutionStep({elapsed,interval,now,state,minimum:.6,maximum:1});return state.dpr;}
+assert.equal(simulate(33.33,33),1,'healthy 30 Hz cadence keeps resolution');
+assert(simulate(50,33)<1,'sustained missed 30 FPS budget lowers resolution');
+assert(simulate(30,16)<1,'sustained missed 60 FPS budget lowers resolution');
+const monitor=createReleaseMonitor({capacity:3});
+const renderer={getPixelRatio:()=>.8,info:{render:{calls:30,triangles:900},memory:{textures:12,geometries:8}}};
+for(let t=0;t<=10000;t+=20)monitor.frame(t,renderer,{tiles:1});
+const report=monitor.snapshot();assert.equal(report.sampleCount,3);assert.equal(report.samples[2].fps,50);
+report.samples[0].tiles=99;assert.equal(monitor.snapshot().samples[0].tiles,1,'snapshots do not mutate history');
+monitor.reset();assert.equal(monitor.snapshot().sampleCount,0);
+const source=fs.readFileSync('map-startup-mobile.js','utf8');
+const snippet=source.slice(source.indexOf('const cityBootDeadline='));let now=0,recovered=0;const timers=[];
+const context={performance:{now:()=>now},window:{JC_BOOT_FAILED:false,JC_WORLD_PRELOAD_ACTIVE:true},setTimeout:fn=>timers.push(fn),URLSearchParams,location:{search:'?play=1'}};
+context.window.jcLoadingRecovery=()=>recovered++;
+vm.runInNewContext(snippet,context);now=45000;timers.shift()();assert.equal(recovered,0);now=90001;timers.shift()();assert.equal(recovered,1,'stuck preload reaches a finite recovery deadline');
+console.log('PASS cadence-aware adaptation, bounded real-render metrics, finite preload recovery');

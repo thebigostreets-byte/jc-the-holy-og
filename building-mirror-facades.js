@@ -4,10 +4,13 @@ import {createCityMirrorMap,applyCasinoMirrorMaterial} from './photorealism-pbr.
 
 // Attach to the existing source renderer. Do not create any new scene or
 // per-building reflection cameras; the packaged ground tile is shared.
-const studio=window.studio;
+export function installBuildingMirrorFacades(studio){
 if(studio?.buildings&&studio?.renderer){
   const enabled=!!studio.renderer.capabilities.isWebGL2&&!studio.legacySpec;
-  const sharedReflection=createCityMirrorMap(THREE,{enabled,lowSpec:studio.lowSpec});
+  if(studio.buildingReflections)return studio.buildingReflections;
+  const lowSpec=!!(studio.lowSpec||studio.lowGpu||studio.mobileMap);
+  const sharedReflection=createCityMirrorMap(THREE,{enabled,lowSpec});
+  studio.cityMirrorMap=sharedReflection;
   let enhanced=0;
   function reflectBuilding(building){
     if(!sharedReflection||building?.userData?.identity?.type!=='casino')return;
@@ -15,13 +18,17 @@ if(studio?.buildings&&studio?.renderer){
     if(height<24)return;
     building.traverse(mesh=>{
       if(!mesh.isMesh||!mesh.material?.name?.endsWith('_walls')||mesh.userData.jcMirrorFacade)return;
+      // Authored resort skins already separate glass, limestone, bronze and
+      // luminous tubing. A blanket casino polish turns stone into metal and
+      // overrides the pane-only roughness maps. Live probes handle their glass.
+      if(mesh.material.userData.vegasArchitecture||mesh.material.userData.authoredLandmark||mesh.material.userData.architecturalGlass)return;
       // Existing city materials can be shared; copy before changing this wall.
       if(!mesh.userData.jcMaterialClone){
         mesh.material=cloneBuildingMaterial(mesh.material);
         mesh.userData.jcMaterialClone=true;
       }
       const material=mesh.material;
-      applyCasinoMirrorMaterial(material,sharedReflection,{casino:true,height,lowSpec:studio.lowSpec});
+      applyCasinoMirrorMaterial(material,sharedReflection,{casino:true,height,lowSpec});
       material.userData.original ||= {};
       material.userData.original.roughness=material.roughness;
       material.userData.original.metalness=material.metalness;
@@ -45,5 +52,8 @@ if(studio?.buildings&&studio?.renderer){
     reflectBuilding(building);
     return result;
   };
-  window.JC_BUILDING_REFLECTIONS={enabled:!!sharedReflection,facades:()=>enhanced,shared:true,source:'assets/imagery/C15_R14.jpg'};
+  studio.buildingReflections={enabled:!!sharedReflection,facades:()=>enhanced,shared:true,source:'assets/imagery/C15_R14.jpg'};
+  if(typeof window!=='undefined')window.JC_BUILDING_REFLECTIONS=studio.buildingReflections;
+  return studio.buildingReflections;
+}
 }

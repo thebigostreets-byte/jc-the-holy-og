@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {createDistrictProgress,districtForSection} from '../district-loading.js';
+const events=[],progress=createDistrictProgress(state=>events.push(state));
+assert.equal(progress.accept({request:1,phase:'progress'}),false);
+progress.accept({request:1,phase:'start',tile:'C15_R14',total:3});
+progress.accept({request:1,phase:'progress',completed:1});
+progress.accept({request:2,phase:'start',tile:'C16_R15',total:1});
+assert.equal(progress.accept({request:1,phase:'ready',completed:3}),false,'late district completion cannot hide the new district');
+progress.accept({request:2,phase:'error'});assert.equal(progress.state.phase,'error');
+progress.accept({request:3,phase:'start',tile:'C16_R15',total:1});
+progress.accept({request:3,phase:'ready',completed:1});assert.equal(progress.state.completed,1);
+const section={id:'C15_R14',bounds:[0,0,1000,1000]};
+assert.equal(districtForSection(section,[0,1000],[{name:'Nearby',x:500,z:500},{name:'Outside',x:500,z:500,inMapBounds:false}]).name,'Nearby');
+assert.equal(districtForSection(section,[0,1000],[]).tile,'C15_R14');
+console.log('PASS district anchors, real progress, failures/retry and stale transition protection.');

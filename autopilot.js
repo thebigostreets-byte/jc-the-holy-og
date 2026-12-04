@@ -1,0 +1,2 @@
+export const AUTOPILOT_HYPERSONIC_SPEED=1800;
+export function autopilotSteering({x,z,target,speed,dt,manual=false}){if(manual)return {cancel:true};const dx=target.x-x,dz=target.z-z,distance=Math.hypot(dx,dz);if(distance<320&&!target.ready)return {hold:true,distance};if(distance<18&&target.ready)return {arrived:true,distance};return {x:dx/(distance||1),z:dz/(distance||1),distance,throttle:Math.min(1,Math.max(.04,(distance-10)/Math.max(35,speed*Math.max(.001,dt)*3)))};}

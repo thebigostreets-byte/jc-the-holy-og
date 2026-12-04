@@ -1,0 +1,295 @@
+{
+  "chunk": 4,
+  "objective": "Remove fragmented JC poses while preserving existing gameplay and compact HUD",
+  "rootCause": "All four JC reference v5 atlases contain visibly clipped silhouettes, neighboring pose fragments and backdrop contamination. Their structurally valid metadata let them override the existing animation sheets.",
+  "implementation": [
+    "Mark the four reference v5 metadata files runtimeApproved=false after actual pixel review; preserve source images for repair",
+    "Reject explicitly withheld sheets before downloading, decoding, uploading or installing their frames",
+    "Retain existing photographic rear idle/walk/run/flight, masked front poses and articulated fallback; preserve Satan pipeline",
+    "Update two stale asset tests to assert current live assets/loader signature and current NPC identity roster"
+  ],
+  "files": [
+    "jc-rig-sprites.js",
+    "character-art/jc-reference-front-v5.json",
+    "character-art/jc-reference-rear-v5.json",
+    "character-art/jc-reference-left-v5.json",
+    "character-art/jc-reference-right-v5.json",
+    "tests/rig-atlas-rejection.mjs",
+    "tests/jc-real-life-avatar.mjs",
+    "tests/sprite-coverage.mjs"
+  ],
+  "validation": {
+    "suites": [
+      {
+        "test": "cpu-renderer",
+        "passed": true,
+        "output": "CPU renderer: shared Three scene projection, volume triangles, visibility/frustum, textures, instancing, near clipping, budgets, adapter API, Canvas2D-only checks passed.\n"
+      },
+      {
+        "test": "cpu-cinematic",
+        "passed": true,
+        "output": "PASS CPU cinematic uses shared scene/daylight/sunrise with zero GPU targets or shader passes.\n"
+      },
+      {
+        "test": "city-traffic",
+        "passed": true,
+        "output": "\u2714 CPU startup skips WebGL traffic preparation and retains live traffic (20.587182ms)\n\u2714 traffic bodies support shared photo-finish maps while retaining per-car tint (4.304921ms)\n\u2714 photographic traffic LOD uses stable eight-direction atlas cells (0.648804ms)\n\u2714 photographic traffic LOD has hysteresis and a safe missing-image fallback (1.556947ms)\n\u2714 city traffic can create and update vehicles for a loaded road tile (72.389454ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 115.173821\n"
+      },
+      {
+        "test": "facade-load-recovery",
+        "passed": true,
+        "output": "PASS fa\u00e7ade load recovery: shared promises, two-image mobile cap, bounded retries, retry after rejection, timeout cleanup, ignored late callbacks and partial texture disposal.\n"
+      },
+      {
+        "test": "photo-facade-loading",
+        "passed": true,
+        "output": "Photo facade loading passed: bounded crops, matching masks, shared eight-cell atlas, low-memory quality and legacy grid.\n"
+      },
+      {
+        "test": "facade-texture-budget",
+        "passed": true,
+        "output": "PASS selected device quality governs physical and photographic surface crops; constrained crops use one quarter the desktop texels\n"
+      },
+      {
+        "test": "release-experience",
+        "passed": true,
+        "output": "PASS release menu/help/photo ownership, slider shortcuts, camera restoration, queued close events, settings pause, hidden-tab/focus pause and recoverable save capture\n"
+      },
+      {
+        "test": "mission-first-session",
+        "passed": true,
+        "output": "PASS nearby first missions, contextual actions, range gating, one reward, invalid-target recovery and separate faction onboarding.\n"
+      },
+      {
+        "test": "hud-model",
+        "passed": true,
+        "output": "PASS: 43-power wheel pagination, circular radar projection, compass bearings, Superman ascent and neutral idle stance\n"
+      },
+      {
+        "test": "mobile-weapon-controls",
+        "passed": true,
+        "output": "PASS: desktop and mobile share a seven-weapon wheel; mobile has direct fire, targeting, and inventory controls.\n"
+      },
+      {
+        "test": "standard-controller",
+        "passed": true,
+        "output": "PASS radial deadzones, normalized diagonals, reused state, trigger pressure, edge/release input, disconnect/reconnect safety, stick menu navigation\nPASS right/reverse steering, analog throttle, stop-before-reverse braking, handbrake\n"
+      },
+      {
+        "test": "gesture-input",
+        "passed": true,
+        "output": "PASS: eight-way swipe, tap, hold, and cancel recognition\n"
+      },
+      {
+        "test": "gameplay-regressions",
+        "passed": true,
+        "output": "PASS: bounded effects, rain instancing, cleanup, teleport selection, rejected casts, storm limits, cooldowns and Sonic Boom state.\nPASS: all 44 ability handlers execute with valid targets and maintain finite grace.\nPASS: all 29 Satan ability handlers execute with valid targets and finite Grace.\n"
+      },
+      {
+        "test": "flight-state",
+        "passed": true,
+        "output": "PASS: flight mode transitions, clean takeoff/landing, glide/dive/boost switching, touchdown, recall reset and live pose priority\nPASS: analog air throttle, boost floor, air brake, ascent, directional, descent, landing and touchdown poses.\n"
+      },
+      {
+        "test": "flight-tuning",
+        "passed": true,
+        "output": "PASS cruise/turn/brake at 30/60/120 FPS, hover/climb/dive/bank attitudes, smooth rig motion, landing reset and reference costume\n"
+      },
+      {
+        "test": "flight-input-latency",
+        "passed": true,
+        "output": "PASS: Fly responds before crowd search, witnesses react over bounded frames, combat stays immediate.\n"
+      },
+      {
+        "test": "mobile-startup",
+        "passed": true,
+        "output": "{\"materialCopies\":650,\"imageSerializations\":0,\"buildings\":616,\"meshes\":1669,\"cooperativeYields\":382,\"landmarkDetails\":\"pass\",\"materialIsolation\":\"pass\"}\nPASS real tile parser memory rejection occurs before texture/material allocation\n"
+      },
+      {
+        "test": "startup-preload",
+        "passed": true,
+        "output": "PASS startup gate: all-detail completeness, nearby and balanced choices, shared preload, download/geometry retry, malformed mode results rejected and optional offline cache.\nPASS installed loading UI: three choices, malformed-load rejection, retry and mode switching keep Play gated; release Play prepares the complete world; successful readiness removes progress listeners.\n"
+      },
+      {
+        "test": "startup-progress-ui",
+        "passed": true,
+        "output": "PASS startup diagnostics: honest phase/node/attachment progress, elapsed and stall guidance, context-loss reload, retry readiness, gate-owned watchdog UI and fatal error recovery.\n"
+      },
+      {
+        "test": "background-startup",
+        "passed": true,
+        "output": "PASS startup continues with suspended frames; hidden tabs defer warnings and slow loads remain recoverable.\n"
+      },
+      {
+        "test": "webgl-fallback",
+        "passed": true,
+        "output": "PASS: WebGL 1 fallback and mobile-safe context settings.\n"
+      },
+      {
+        "test": "webgl2-startup",
+        "passed": true,
+        "output": "PASS actual full-game renderer startup: WebGL 2 preference, relaxed profiles, WebGL 1 recovery, CPU quality/fallback, forwarded GPU requirement, backend settings and failure recovery.\n"
+      },
+      {
+        "test": "render-lifecycle",
+        "passed": true,
+        "output": "PASS actual frame entry: kickoff, 600 steady frames, pause, hidden tab, error recovery and resume\nPASS paced city simulation retains elapsed time across skipped display ticks\nPASS settings pause/resume clears held input and velocity, resets clock and restores simulation\n"
+      },
+      {
+        "test": "predictive-streaming",
+        "passed": true,
+        "output": "PASS: travel prediction, memory ceilings, eviction, deduplication, request limits, stale-result rejection and retry.\nPASS: 14.4 km forward corridor, adaptive horizons, prioritized routes, stale-download cancellation and bounded multi-request preloading.\n"
+      },
+      {
+        "test": "buffer-demand-priority",
+        "passed": true,
+        "output": "PASS demand priority reproduction, bounded queue, device-aware compressed budgets and deferred tile decoding.\n"
+      },
+      {
+        "test": "local-city-assets",
+        "passed": true,
+        "output": "Verified local built/packed/source precedence, prepared and character fallbacks, GLB transport, asset 404s, path containment, and Vite routes.\n"
+      },
+      {
+        "test": "city-streaming",
+        "passed": true,
+        "output": "Strip stream verified: continuous route tiles, mapped Skyneedle viewpoint, recorded pod size/placement envelope and five-second retries. Original geographic audit unavailable.\n"
+      },
+      {
+        "test": "city-load-budget",
+        "passed": true,
+        "output": "PASS geometry accounting, device limits, pre-allocation rejection, packaged vehicle textures, full-world startup default, local imagery default\n"
+      },
+      {
+        "test": "city-facade-finish",
+        "passed": true,
+        "output": "PASS photo-derived pane/stone finish equations, roof preservation, near/far parity, bounded roughness and unchanged atlas/attribute budget. GPU rendering unverified.\n"
+      },
+      {
+        "test": "release-cache",
+        "passed": true,
+        "output": "PASS executable assets revalidate, validators and 304 preserved, geometry caches and API routes unchanged\n"
+      },
+      {
+        "test": "performance-guardrails",
+        "passed": true,
+        "output": "Performance guardrails passed: terrain probe reuse/cap, GLB decoding, and collision grid updates.\n"
+      },
+      {
+        "test": "device-worker",
+        "passed": true,
+        "output": "PASS device manifest and worker: 7136 hashed assets (shard bytes verified locally), all 1225 detailed tiles, offline routing, query handling and API isolation.\n"
+      },
+      {
+        "test": "whole-city-distance-parity",
+        "passed": true,
+        "output": "PASS: all 32,998 distant identities and 6,000 low-GPU representatives use near-building textures in two draws; coverage transitions preserve sky/whole modes\n"
+      },
+      {
+        "test": "city-proxy-tiles",
+        "passed": true,
+        "output": "PASS: 53 far LOD tiles cover Strip, Sphere, airport and Palms; 616 buildings batch into two draws per tile.\n"
+      },
+      {
+        "test": "control-upgrade",
+        "passed": true,
+        "output": "PASS: analog deadzone, frame-rate independent braking, chain scoring/reset, swept dash collision, roof clearance, phase traversal, wall sliding, deployed source parity\n"
+      },
+      {
+        "test": "flight-stream-retarget",
+        "passed": true,
+        "output": "PASS actual flight/loadArea integration: blocked old load aborts, new tile attaches, no stale decode, no duplicate requests, previous geometry retained, autopilot/landing protected.\n"
+      },
+      {
+        "test": "stream-shader-preparation",
+        "passed": true,
+        "output": "PASS 616-building preparation fixture: GPU 154 bounded batches; CPU 0 compile calls / 0 yields; obsolete work stops without reparenting.\n"
+      },
+      {
+        "test": "crash-recovery-251",
+        "passed": true,
+        "output": "PASS: actual day/night traversal skips containers; repeat switching preserves emission; streaming frees obsolete tiles before new allocation and preserves overlap.\n"
+      },
+      {
+        "test": "autopilot-hypersonic",
+        "passed": true,
+        "output": "PASS hypersonic autopilot cruises at 1,800 m/s with full long-range throttle and flight acceleration\n"
+      },
+      {
+        "test": "flight-straight-trajectories",
+        "passed": true,
+        "output": "PASS both factions: straight ascent, level world altitude, opposed vertical controls at 30/60/120 FPS\n"
+      },
+      {
+        "test": "rig-atlas-rejection",
+        "passed": true,
+        "output": "PASS visual rejection prevents 4 atlas image loads (2639892 source bytes), preserves all nine flight fallbacks and normal faction loading\n"
+      },
+      {
+        "test": "character-surface-mask",
+        "passed": true,
+        "output": "PASS authored paint on existing 3D meshes, preserved physical materials/alpha fallback, independent atlas sampling, side fade, motion stability, 67 pose projections and legacy/current rig metadata.\n"
+      },
+      {
+        "test": "pose-blend",
+        "passed": true,
+        "output": "PASS pose swap preserves outgoing frame UVs and crossfades within 70 ms.\n"
+      },
+      {
+        "test": "character-flight-geometry",
+        "passed": true,
+        "output": "PASS: all 55 articulated poses for both factions, horizontal cruise, vertical ascent, landing and bald Satan goatee\n"
+      },
+      {
+        "test": "jc-real-life-avatar",
+        "passed": true,
+        "output": "PASS: photoreal idle reference, animated walking/running/flight sheets, touch module, and custom cross shoes are wired and packaged\n"
+      },
+      {
+        "test": "sprite-coverage",
+        "passed": true,
+        "output": "PASS: 39 action frames plus complete 8-frame walk/run and 9-pose flight sheets are present and wired into the build.\n"
+      }
+    ],
+    "passed": 46,
+    "total": 46,
+    "productionBuild": "passed",
+    "assetHashChecks": 7136,
+    "browserEntryGraphs": 5,
+    "dependencyLinks": 195,
+    "workerValidator": "passed; routing/origin/provider-forwarding fixtures, not live provider interaction",
+    "sourceDiffCheck": "passed",
+    "browser": {
+      "engine": "Managed Chrome, Canvas2D CPU mode",
+      "url": "http://127.0.0.1:4173/map.html?play=1&realism=1&quality=cpu",
+      "observed": [
+        "JC selection, takeoff, hover, boost and braking input",
+        "Whole photographic flight silhouette without detached neighboring limbs after rebuilding and reloading",
+        "Compact HUD remains visible"
+      ],
+      "evidence": ".openai/evidence/chunk4-flight-cpu.jpg",
+      "warnings": [
+        "Existing world cache put-aborted warning falls back to streamed tiles; surfaced in earlier browser load",
+        "Four intentional atlas-withheld warnings confirm new runtime gate",
+        "Browser extension metadata errors are outside game source"
+      ]
+    }
+  },
+  "performance": {
+    "measuredFixture": "4 rejected atlas image requests prevented; 2639892 source image bytes not requested by the rig loader",
+    "notMeasured": [
+      "Device FPS",
+      "GPU render frame times",
+      "Physical Android/Safari behavior"
+    ]
+  },
+  "limitations": [
+    "CPU city still has painter-ordering/white geometry artifacts and missing visible detail; no claim of photoreal rendering",
+    "Replacement animations are existing sprite sheets; this does not create a new full skeletal likeness",
+    "Original reference images remain withheld until repaired and visually approved",
+    "Full nine-pose browser capture and long-route flight/device benchmarks remain unverified"
+  ],
+  "status": "Candidate validated; native publication result determines deployed status",
+  "nextPriority": "Repair visible CPU city geometry continuity and verify GPU/device output",
+  "rollbackSource": "591ee3dbe7086f534fa3fd7e7dddbfeb6b4da3be"
+}

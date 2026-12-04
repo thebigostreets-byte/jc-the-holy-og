@@ -1,0 +1,86 @@
+{
+  "atlas": [
+    1536,
+    1024
+  ],
+  "frond": [
+    2172,
+    724
+  ],
+  "alpha": {
+    "transparentPixels": 334920,
+    "partialPixels": 451511,
+    "opaquePixels": 1,
+    "opaqueRedPixels": 0,
+    "maxAlpha": 255
+  },
+  "files": [
+    {
+      "name": "limestone.webp",
+      "width": 512,
+      "height": 512,
+      "edgeMeanAbsolute": [
+        17.150390625,
+        17.649739583333332
+      ],
+      "bytes": 81616
+    },
+    {
+      "name": "travertine.webp",
+      "width": 512,
+      "height": 512,
+      "edgeMeanAbsolute": [
+        28.908854166666668,
+        16.817708333333332
+      ],
+      "bytes": 89164
+    },
+    {
+      "name": "bronze.webp",
+      "width": 512,
+      "height": 512,
+      "edgeMeanAbsolute": [
+        10.128255208333334,
+        19.678385416666668
+      ],
+      "bytes": 50804
+    },
+    {
+      "name": "asphalt.webp",
+      "width": 512,
+      "height": 512,
+      "edgeMeanAbsolute": [
+        36.431640625,
+        38.837239583333336
+      ],
+      "bytes": 123560
+    },
+    {
+      "name": "concrete.webp",
+      "width": 512,
+      "height": 512,
+      "edgeMeanAbsolute": [
+        29.164713541666668,
+        20.570963541666668
+      ],
+      "bytes": 102732
+    },
+    {
+      "name": "terracotta.webp",
+      "width": 512,
+      "height": 512,
+      "edgeMeanAbsolute": [
+        13.765625,
+        10.923177083333334
+      ],
+      "bytes": 76506
+    },
+    {
+      "name": "palm-frond.webp",
+      "width": 1536,
+      "height": 512,
+      "bytes": 358508
+    }
+  ],
+  "totalBytes": 882890
+}

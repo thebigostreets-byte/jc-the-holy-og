@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import * as THREE from '../three.module.js';
+import {createPrayerLocator} from '../prayer-locator.js';
+let time=0,scans=0;
+const rows=[{name:'Near',faction:'civilian',prayerPending:true,helpRequest:{id:1},collapse:null,position:new THREE.Vector3(10,0,0)},{name:'Far',faction:'civilian',prayerPending:true,helpRequest:{id:2},collapse:null,position:new THREE.Vector3(50,0,0)}];
+const npcs={*[Symbol.iterator](){scans++;yield* rows;}};
+const locator=createPrayerLocator({npcs,prayerObjective:npc=>npc,now:()=>time});
+const player=new THREE.Vector3();assert.equal(locator.find(player).npc.name,'Near');assert.equal(locator.find(player).npc.name,'Near');assert.equal(scans,1,'rapid HUD queries share one nearby-request scan');
+rows[0].position.x=12;const cached=locator.find(player);assert.equal(cached.position.x,12,'cache hits keep target markers current');assert.equal(scans,1);
+player.x=3;locator.find(player);assert.equal(scans,2,'meaningful player movement refreshes the nearest request');
+time=251;rows[0].position.x=70;assert.equal(locator.find(player).npc.name,'Far','the nearest request is refreshed after the cache window');assert.equal(scans,3);
+rows[0].prayerPending=false;locator.invalidate();assert.equal(locator.find(player).npc.name,'Far','resolved requests disappear immediately after invalidation');assert.equal(scans,4);
+console.log('PASS: prayer marker scans are throttled, movement-aware, and invalidated on request changes.');

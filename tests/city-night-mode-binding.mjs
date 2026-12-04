@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const source=await readFile(new URL('../map-engine-mobile.js',import.meta.url),'utf8');
+const start=source.indexOf('let cityNightMode='),end=source.indexOf('function setNightLighting(',start);
+assert.ok(start>=0&&end>start,'city night state and setter must exist before studio initialization');
+const calls=[],window={};
+const context=vm.createContext({window});
+vm.runInContext(source.slice(start,end),context);
+assert.equal(context.setCityNightMode(true),true,'safe before the full-world layer exists');
+window.studio={fullWorldGeometry:{setNight:value=>calls.push(value)}};
+vm.runInContext('window.studio.fullWorldGeometry.setNight(cityNightMode)',context);
+assert.deepEqual(calls,[true],'late-created layer receives retained night state');
+context.setCityNightMode(false);
+context.setCityNightMode(1);
+assert.deepEqual(calls,[true,false,true],'day and night changes reach the existing layer');
+assert.match(source,/window\.studio=\{[^\n]*setCityNightMode/,'public game API exposes the defined setter');
+console.log('PASS: city night-mode binding, early calls, late layer initialization, and day/night propagation.');

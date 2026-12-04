@@ -1,0 +1,1 @@
+import{decodeCityTileLocally as a}from"./city-tile-decoder.js";self.onmessage=async({data:{id:e,bytes:t}})=>{try{const o=(await a(t)).slice();self.postMessage({id:e,bytes:o},[o.buffer])}catch(s){self.postMessage({id:e,error:s.message})}};

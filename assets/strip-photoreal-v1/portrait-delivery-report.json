@@ -1,0 +1,45 @@
+{
+  "records": [
+    {
+      "source": "character-art/jc-picker-portrait-v2.png",
+      "output": "character-art/jc-picker-portrait-v2.webp",
+      "width": 1024,
+      "height": 1536,
+      "sourceBytes": 1729598,
+      "outputBytes": 158248,
+      "quality": 0.9,
+      "alphaPreserved": true
+    },
+    {
+      "source": "character-art/satan-picker-portrait-v1.png",
+      "output": "character-art/satan-picker-portrait-v1.webp",
+      "width": 1024,
+      "height": 1536,
+      "sourceBytes": 1717968,
+      "outputBytes": 173376,
+      "quality": 0.9,
+      "alphaPreserved": true
+    },
+    {
+      "source": "character-art/satan-picker-portrait-v2.png",
+      "output": "character-art/satan-picker-portrait-v2.webp",
+      "width": 1024,
+      "height": 1536,
+      "sourceBytes": 1591138,
+      "outputBytes": 104270,
+      "quality": 0.9,
+      "alphaPreserved": true
+    },
+    {
+      "source": "character-art/satan-picker-portrait-v3.png",
+      "output": "character-art/satan-picker-portrait-v3.webp",
+      "width": 1024,
+      "height": 1536,
+      "sourceBytes": 1575620,
+      "outputBytes": 96702,
+      "quality": 0.9,
+      "alphaPreserved": true
+    }
+  ],
+  "savedBytes": 6081728
+}

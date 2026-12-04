@@ -1,0 +1,11 @@
+# JC mobile volume update
+
+Base: Sites version 280, d10aadcd8bd213d5a3cf7eeb77fb72c68bdad74f.
+
+Phone performance defaults to a 550,000 pixel ceiling, single concurrent tile prefetch and three look-ahead tile buffers. The articulated JC/Satan player replaces the visible sprite, avoiding eager download of 39 player pose images. All four crowd factions support lightweight 3D near-field bodies; at most 24 on phones / 48 desktop, in eight shared instanced meshes. Existing distant photo crowd, movement, households, missions, collision and traffic remain in place. Existing landmark skins remain; unnamed Strip towers can use paired baked day/night surfaces. Cars share baked automotive paint while HD desktops retain clearcoat. Sidearms use gunmetal detail. Rod of God and Divine sword have 3D props, selection in Settings and existing weapon targeting controls. The rod uses the existing lightning ability and its grace/cooldown; sword strikes require five-meter range.
+
+Two imagegen atlases: surface materials and paired resort elevations, compressed to 219 KB total. No provider keys are embedded in client code.
+
+Groq /api/npc-plan processes at most six nearby NPCs per request, choosing bounded routine intentions (work/rest/explore/socialize). Plans are advisory, last 30 seconds and cannot override active emergencies, missions, prayers, collapse or gathering. Client cadence 12 seconds, one outstanding request, failure backoff. Server timeout 2.2 seconds, per-IP limit 8/minute, four in-flight requests per isolate and bounded reply cache. Server uses existing GROQ_API_KEY, openai/gpt-oss-20b with low reasoning. Chat also uses low reasoning and a six-second upstream deadline. Physics, input, collision and emergency reactions remain local.
+
+Validation: 20 targeted existing/new checks passed: HD quality, photo batching, router, traffic, performance guardrails, startup order, locomotion/impact, ability regression, actual Strip tile parse, volume/planner tests, character selection, NPC behavior/LOD/identity/witness/households/reactions, mouse input and facade loading. All changed JS syntax and git diff whitespace checks pass. No physical-phone FPS, browser shader compilation or live Groq latency measurement was available; timeout/cache tests use mocked provider responses and are not live-inference evidence.

@@ -6,6 +6,8 @@ export function cloneBuildingMaterial(source) {
   let clone;
   try {clone=source.clone();}finally{source.userData=metadata;}
   clone.userData={...metadata};
+  clone.onBeforeCompile=source.onBeforeCompile;
+  clone.customProgramCacheKey=source.customProgramCacheKey;
   if(metadata.original) clone.userData.original={...metadata.original,color:metadata.original.color?.clone?.()||metadata.original.color};
   return clone;
 }

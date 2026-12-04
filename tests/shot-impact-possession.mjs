@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import * as THREE from '../three.module.js';
+import {createNpcSystem} from '../jc-npcs.js';
+
+const player={position:new THREE.Vector3()},scene=new THREE.Scene();
+const deaths=[];const system=createNpcSystem({scene,player,groundAt:()=>0,isSafe:()=>true,count:500,onDeath:event=>deaths.push(event)});
+const victim=system.npcs.find(npc=>npc.faction==='civilian');
+victim.position.set(1,1.55,0);victim.target.copy(victim.position);victim.health=30;victim.possessed=true;
+const impact=system.hitByShot(victim,{origin:new THREE.Vector3(0,1.6,0),hitPoint:victim.position.clone(),damage:30});
+assert.deepEqual({health:impact.health,downed:impact.downed,demonReleased:impact.demonReleased},{health:0,downed:true,demonReleased:true});
+assert.equal(victim.possessed,false,'possession is cleared after the supernatural release');
+assert.equal(victim.collapse?.fate,'death','the lethal shot registers a death with a bounded presentation');
+assert.equal(deaths.length,1,'a lethal shot is counted once');
+assert.equal(victim.event.type,'gunfire-hit','the victim records the gameplay event');
+assert.ok(system.npcs.some(npc=>npc!==victim&&npc.witnessMemory?.entries?.some(entry=>entry.text?.includes('struck by gunfire'))),'nearby NPCs receive a witness memory');
+const started=victim.collapse.start;
+for(let t=100;t<=4600;t+=100)system.update(.1,started+t);
+assert.equal(victim.collapse,null,'a new NPC replaces the dead character after a bounded interval');
+assert.notEqual(victim.id,deaths[0].victim.id,'the dead person does not recover under the same identity');
+assert.equal(victim.health,100,'the replacement has full health');
+assert.equal(deaths.length,1,'replacement does not count another death');
+system.dispose();
+console.log('PASS: shot damage, death accounting, witness response, and possessed-demon release state.');

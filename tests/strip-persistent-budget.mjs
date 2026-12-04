@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';import fs from 'node:fs';
+import {stripCoreTileIds,stripViewTileIds} from '../strip-corridor-v290.js';
+import {selectTileWindow} from '../city-proxy-tiles.js';
+import {buildingSurface} from '../physical-building-materials.js';import * as THREE from '../three.module.js';
+const sections=JSON.parse(fs.readFileSync('city-manifest.json')).manifest.sections,maskIds=new Set(JSON.parse(fs.readFileSync('data/city-masks/index.json')).tiles),maskSections=sections.filter(s=>maskIds.has(s.id));
+const core=stripCoreTileIds(maskSections),engine=fs.readFileSync('map-engine-mobile.js','utf8'),start=engine.indexOf('function proxyCoverageFor('),end=engine.indexOf('function updateCityProxies(',start);
+const context={stripOnlyRelease:true,playableReleaseTiles:maskIds,lowGpu:true,startInPlay:true,window:{JC_MAP_PLAYING:true},THREE,camera:{getWorldDirection:v=>v.set(1,0,0)},controls:{target:{x:14000,z:14000}},streamHeading:null,mobileMap:true,sections,origin:[666449.782,4001061.814],proxyTileBudget:12,maskIds,stripSkylineTileIds:core,stripAerialTileIds:stripViewTileIds(maskSections),selectRenderConeTiles:()=>maskSections.slice(-12).map(s=>s.id),selectTileWindow};
+vm.createContext(context);vm.runInContext(engine.slice(start,end),context);const wanted=context.proxyCoverageFor('C30_R30').slice(0,12);
+for(const id of core)assert(wanted.includes(id),id+' stays visible when the camera is far away and looking away');assert(wanted.includes('C16_R15'));
+const ahead=context.proxyCoverageFor('C17_R19',['C17_R20','C18_R20','C19_R20']).slice(0,context.proxyTileBudget);
+assert.deepEqual(Array.from(ahead.slice(0,4)),['C17_R19','C17_R20','C18_R20','C19_R20'],'build the current and upcoming districts before distant filler');
+const map=new THREE.Texture(),surface=buildingSurface('ordinary-strip-tower',100,[],[],null,{photorealHotel:map},'default',{stripTile:true});
+assert.equal(surface.map,map);assert.equal(surface.imageMask,false,'the facade repeats at metre scale instead of stretching');assert.equal(surface.skinKey,'photo-tiled-hotel-v339');assert(surface.alwaysLit);assert(surface.scale[0]>16&&surface.scale[1]>20);
+const house=buildingSurface('small-house',8,[],[],null,{photorealHotel:map},'default',{});assert.notEqual(house.map,map,'houses retain their semantic skin');
+console.log('PASS all eight Strip core tiles survive the 12-tile CPU budget; shared photographic tower materials use metre-scale UVs');

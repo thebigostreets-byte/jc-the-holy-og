@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {createHelpRequest,canResolveHelpRequest,isNpcInjured} from '../npc-help-requests.js';
+const patient={id:2,name:'Casey Rivera',faction:'civilian',health:38,state:'injured',householdRole:'partner'};
+const caller={id:1,name:'Jordan Rivera',faction:'civilian',health:100,state:'idle',householdRole:'partner'};
+const medical=createHelpRequest(patient,[],1000);
+assert.equal(medical.type,'medical');assert.equal(medical.action,'heal');assert.match(medical.text,/hurt and need healing/);
+assert.match(medical.prayerText,/Jesus, it is Casey Rivera/);assert.match(medical.prayerText,/need healing.*first aid\. Amen\./);assert.ok(medical.prayerText.length>180,'medical callouts contain a detailed, specific prayer rather than a one-line request');
+const family=createHelpRequest(caller,[patient],2000);
+assert.equal(family.type,'household-medical');assert.equal(family.targetId,'2');assert.match(family.text,/Casey Rivera, my partner, is hurt/);
+assert.match(family.prayerText,/help Casey Rivera, my partner/);assert.match(family.prayerText,/our family courage/);assert.match(family.prayerText,/Amen\./);
+const frightened={id:3,name:'Taylor Lee',faction:'civilian',health:100,state:'fear',event:{type:'dark-attack'}};
+const comfort=createHelpRequest(frightened,[],3000);
+assert.equal(comfort.type,'comfort');assert.equal(comfort.action,'talk');assert.match(comfort.text,/frightened by Satan's attack nearby/);assert.match(comfort.prayerText,/Taylor Lee/);assert.match(comfort.prayerText,/calm my breathing/);assert.match(comfort.prayerText,/Amen\./);
+assert.equal(canResolveHelpRequest(comfort,'heal'),false);assert.equal(canResolveHelpRequest(comfort,'talk'),true);
+assert.equal(canResolveHelpRequest(family,'intercede'),true);assert.equal(canResolveHelpRequest({...medical,status:'resolved'},'heal'),false);
+assert.equal(createHelpRequest({...caller,id:4,state:'idle'},[],4000),null,'healthy residents do not invent requests');
+assert.equal(isNpcInjured(patient),true);assert.equal(isNpcInjured(caller),false);
+console.log('PASS: help requests reflect actual medical, household and comfort needs with matching actions.');

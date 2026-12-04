@@ -1,0 +1,1 @@
+var f=Object.defineProperty;var n=(e,r)=>f(e,"name",{value:r,configurable:!0});export function createFramePacer(){let e=-1/0,r=-1;return{ready(a,i=0){const t=Number.isFinite(i)?Math.max(0,i):0;return t!==r&&(r=t,e=a),a<e?!1:(e=t===0||a-e>t?a+t:e+t,!0)},reset(){e=-1/0,r=-1}}}n(createFramePacer,"createFramePacer");

@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const source=fs.readFileSync('jc-map-game.js','utf8'),start=source.indexOf("  hud.querySelectorAll('[data-move]')"),end=source.indexOf('\n  ',source.indexOf('\n  });',start)+6);
+const handlers={},button={dataset:{move:'g'},addEventListener:(name,fn)=>handlers[name]=fn,setPointerCapture(){}},keys=new Set(),touchMovePointers=new Map();
+vm.runInNewContext(source.slice(start,end),{hud:{querySelectorAll:()=>({forEach:fn=>fn(button)})},keys,touchMovePointers});
+const event=pointerId=>({pointerId,preventDefault(){}});
+handlers.pointerdown(event(1));handlers.pointerdown(event(2));handlers.pointerup(event(1));assert(keys.has('g'));
+handlers.lostpointercapture(event(1));assert(keys.has('g'));
+handlers.pointerup(event(2));assert(!keys.has('g'));
+console.log('PASS duplicate touch releases preserve another finger holding the same movement control');

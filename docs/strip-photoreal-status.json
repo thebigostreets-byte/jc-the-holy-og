@@ -1,0 +1,64 @@
+{
+  "objective": "make the full strip hyper photorealistic",
+  "status": "active",
+  "completionProven": false,
+  "scope": "Full Strip from Mandalay Bay/W Las Vegas to Sahara/STRAT, including visible resort frontages, streets, planting, and skyline.",
+  "currentSourceBase": "2220b4722725e05b6788de5a788af2964c9f53c6",
+  "implementedThisPass": [
+    "34 authored resort sites with updated full-Strip source/proxy replacement zones",
+    "Source-constrained Bellagio and Cosmopolitan massing corrections",
+    "Continuous 9153.688 m county-centerline boulevard across 11 tiles with physical pavement, sidewalks, curbs, gutters and continuous lane dashes",
+    "Seven generated photographic texture assets; metric instanced material coordinates and dielectric glazing",
+    "2548 photographic alpha-cut fronds bent in 3D",
+    "Bounded nearby authored shadow batches; texture updates coalesced to avoid intermediate shader variants",
+    "Compressed portrait delivery frees texture budget without removing city assets"
+  ],
+  "verification": {
+    "cpuBehaviorChecks": "pass",
+    "productionBuild": "pass: 3601 packaged assets; final capture/shadow updates revalidated before publication",
+    "isolatedShaderRender": "pass: 15 textures, stone/glass/bronze/frond shader variants, no shader errors",
+    "fullSceneRender": "startup and textured scene reached; full engine became too slow for reliable camera observations. Capture scheduling bug repaired afterward; production performance remains unverified.",
+    "dayNightAcrossFullStrip": "not verified",
+    "hardwarePerformance": "not verified",
+    "staticFullStripRender": "pass: all 34 authored resorts and 9153.688 m mapped roads; six representative captures in E:/Codex/jc-strip-photoreal-qa-20261027"
+  },
+  "remainingRequirements": [
+    {
+      "requirement": "Complete source-aligned architecture for all visible Strip parcels",
+      "state": "incomplete",
+      "evidence": "docs/strip-architecture-audit.json records missing retail, Veer, construction-state and frontage geometry."
+    },
+    {
+      "requirement": "Property-specific photoreal materials and physical detail at street and aerial views",
+      "state": "incomplete",
+      "evidence": "New photographic generic surfaces improve response but do not prove exact resort finishes, measured scans, window interiors or signage."
+    },
+    {
+      "requirement": "Grounded vegetation, traffic, pedestrians and accurate street furnishings",
+      "state": "incomplete",
+      "evidence": "Fronds upgraded; trunks, vehicles, NPCs and some furniture remain simplified."
+    },
+    {
+      "requirement": "Photographic illumination, reflections, water and shadows throughout day/night",
+      "state": "incomplete",
+      "evidence": "Glazing and shadow bounds improved; HDR lighting, water fidelity and full day/night render comparison remain."
+    },
+    {
+      "requirement": "Full-Strip visual proof at representative street, entrance and aerial positions",
+      "state": "unproven",
+      "evidence": "Initial browser run stalled; no whole-goal visual completion claim."
+    },
+    {
+      "requirement": "Responsive high-fidelity production runtime on target devices",
+      "state": "unproven",
+      "evidence": "Software browser and physical hardware performance have not met an agreed measured target."
+    }
+  ],
+  "publication": "User requested deploy asap; publish current checkpoint while broader goal remains active.",
+  "nextVisualIssues": [
+    "Calibrate asphalt aggregate scale",
+    "Lake/terrain clipping",
+    "Property-specific glazing and architectural detail",
+    "Production engine pass profiling and physical-device verification"
+  ]
+}

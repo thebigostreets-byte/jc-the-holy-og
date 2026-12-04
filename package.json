@@ -1,14 +1,49 @@
 {
   "name": "jc-city-static",
+  "version": "1.2.0",
+  "description": "Desktop launcher for JC The Holy OG",
+  "author": "JC The Holy OG",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.js",
     "build": "node scripts/build-site.mjs",
     "hydrate": "node scripts/hydrate-assets.mjs",
-    "verify:assets": "node scripts/hydrate-assets.mjs --verify-only"
+    "verify:assets": "node scripts/hydrate-assets.mjs --verify-only",
+    "desktop": "electron electron/main.cjs",
+    "desktop:pack": "electron-builder --win nsis --x64",
+    "desktop:dir": "electron-builder --win dir --x64"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.jctheholyog.game",
+    "productName": "JC The Holy OG",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "JC-The-Holy-OG-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "JC The Holy OG"
+    }
   },
   "devDependencies": {
-    "vite": "^6.1.0"
+    "electron": "^44.7.2",
+    "electron-builder": "^26.15.3",
+    "vite": "^6.1.0",
+    "esbuild": "0.25.12",
+    "html-minifier-terser": "7.2.0"
   }
 }

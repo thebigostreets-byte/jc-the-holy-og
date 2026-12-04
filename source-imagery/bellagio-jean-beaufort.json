@@ -1,0 +1,10 @@
+﻿{
+    "asset":  "bellagio-jean-beaufort.jpg",
+    "source":  "https://www.publicdomainpictures.net/en/view-image.php?image=309766\u0026picture=hotel",
+    "creator":  "Jean Beaufort",
+    "rights":  "Source identifies the image as free public domain",
+    "sha256":  "b8610283dceded13de6207284fe9889c4af53ab992acc2c59aebb83d41abf20b",
+    "footprint":  "NGA14-259847",
+    "footprintSource":  "data/building-identities.json",
+    "limitations":  "Front tower only; sky, fountain spray and landscaping obscure other surfaces. Not yet integrated or verified in game."
+}

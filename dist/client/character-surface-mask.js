@@ -1,0 +1,19 @@
+var I=Object.defineProperty;var C=(t,o)=>I(t,"name",{value:o,configurable:!0});import*as r from"./three.module.js";export function installCharacterSurfaceMask(t){if(!t?.isObject3D)throw Error("A character body is required");if(t.userData.surfaceMask)return t.userData.surfaceMask;const o=new r.DataTexture(new Uint8Array([255,255,255,0]),1,1);o.needsUpdate=!0;const i={jcPaintAtlas:{value:o},jcPaintRect:{value:new r.Vector4(0,0,1,1)},jcPaintFit:{value:new r.Vector4(-1.7,-.1,3.4,3.4)},jcPaintInverse:{value:new r.Matrix4},jcPaintStrength:{value:0},jcPaintSign:{value:1},jcPaintInset:{value:new r.Vector2(.001,.001)}},g=new Set,j=[],d=new Map,v=new Map,c=new r.Box3,h=new r.Box3,M=new r.Matrix4,P=new r.Matrix4;t.traverse(e=>{if(e.isMesh){j.push(e);for(const a of Array.isArray(e.material)?e.material:[e.material])a&&g.add(a)}});for(const e of g){const a=e.onBeforeCompile,u=e.customProgramCacheKey;d.set(e,{onBeforeCompile:a,programKey:u}),e.onBeforeCompile=function(n,m){a.call(this,n,m),Object.assign(n.uniforms,i),n.vertexShader=`uniform mat4 jcPaintInverse;
+varying vec3 vJcPaintPosition;
+`+n.vertexShader,n.vertexShader=n.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
+vJcPaintPosition=(jcPaintInverse*modelMatrix*vec4(transformed,1.0)).xyz;`),n.fragmentShader=`uniform sampler2D jcPaintAtlas;
+uniform vec4 jcPaintRect;
+uniform vec4 jcPaintFit;
+uniform vec2 jcPaintInset;
+uniform float jcPaintStrength;
+uniform float jcPaintSign;
+varying vec3 vJcPaintPosition;
+`+n.fragmentShader,n.fragmentShader=n.fragmentShader.replace("#include <alphamap_fragment>",`#include <alphamap_fragment>
+if(jcPaintStrength>0.0){
+ vec2 paintUv=vec2((vJcPaintPosition.x*jcPaintSign-jcPaintFit.x)/jcPaintFit.z,(vJcPaintPosition.y-jcPaintFit.y)/jcPaintFit.w);
+ float inside=step(0.0,paintUv.x)*step(0.0,paintUv.y)*step(paintUv.x,1.0)*step(paintUv.y,1.0);
+ vec2 atlasUv=jcPaintRect.xy+clamp(paintUv,vec2(0.0),vec2(1.0))*jcPaintRect.zw;
+ atlasUv=clamp(atlasUv,jcPaintRect.xy+jcPaintInset,jcPaintRect.xy+jcPaintRect.zw-jcPaintInset);
+ vec4 authoredPaint=texture2D(jcPaintAtlas,atlasUv);
+ diffuseColor.rgb=mix(diffuseColor.rgb,authoredPaint.rgb,authoredPaint.a*inside*jcPaintStrength);
+}`)},e.customProgramCacheKey=function(){return u.call(this)+"|jc-surface-paint-v1"},e.needsUpdate=!0}let p=!1;const l={uniforms:i,setFrame(e,{view:a="rear",facing:u=1,opacity:n=1}={}){if(p)return!1;if(!e?.texture||!["front","rear"].includes(a))return l.clear(),!1;t.updateWorldMatrix(!0,!1),P.copy(t.matrixWorld).invert(),i.jcPaintInverse.value.copy(P);const m=String(t.userData.lastPose??e.index??0);let s=v.get(m);if(!s){t.updateWorldMatrix(!1,!0),c.makeEmpty();for(const f of j)f.geometry.boundingBox||f.geometry.computeBoundingBox(),M.multiplyMatrices(P,f.matrixWorld),h.copy(f.geometry.boundingBox).applyMatrix4(M),c.union(h);const w=e.footInset??6/256,B=Math.max(.1,c.max.x-c.min.x),D=Math.max(.1,c.max.y-c.min.y),U=Math.max(B,D)/Math.max(.5,1-2*w);s={center:(c.min.x+c.max.x)/2,bottom:c.min.y-U*w,side:U},v.set(m,s)}const y=a==="rear"?-1:1;i.jcPaintSign.value=y,i.jcPaintFit.value.set(y*s.center-s.side/2,s.bottom,s.side,s.side),i.jcPaintAtlas.value=e.texture,i.jcPaintRect.value.set(...e.offset||[0,0],...e.repeat||[1,1]);const S=e.texture.image;i.jcPaintInset.value.set(.5/(S?.width||1024),.5/(S?.height||1024));const x=r.MathUtils.clamp((Math.abs(u)-.35)/.45,0,1);return i.jcPaintStrength.value=r.MathUtils.clamp(n,0,1)*x*x*(3-2*x),t.userData.surfacePaint={index:e.index,view:a,strength:i.jcPaintStrength.value},!0},clear(){i.jcPaintStrength.value=0,delete t.userData.surfacePaint},dispose(){if(!p){p=!0,l.clear();for(const[e,a]of d)e.onBeforeCompile=a.onBeforeCompile,e.customProgramCacheKey=a.programKey,e.needsUpdate=!0;o.dispose(),v.clear(),delete t.userData.surfaceMask}}};return t.userData.surfaceMask=l,l}C(installCharacterSurfaceMask,"installCharacterSurfaceMask");

@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {radialStick,createStandardController,controllerDrive} from '../standard-controller.js';
+assert.deepEqual(radialStick(.1,.1),{x:0,y:0});
+const diagonal=radialStick(1,1);assert.ok(Math.abs(Math.hypot(diagonal.x,diagonal.y)-1)<1e-9);
+const pad={index:0,id:'DualSense',axes:[0,0,0,0],buttons:Array.from({length:18},()=>({pressed:false,value:0}))};
+const c=createStandardController();const state=c.poll(pad);pad.buttons[7]={pressed:true,value:.8};
+assert.equal(c.poll(pad),state,'frame storage reused');assert.equal(state.pressed[7],1);assert.equal(state.gas,.8);
+c.poll(pad);assert.equal(state.pressed[7],0,'held inputs do not retrigger edges');
+c.poll(null);assert.equal(state.held[7],0);assert.equal(state.gas,0);assert.equal(state.move.x,0);
+c.poll(pad);assert.equal(state.held[7],0,'reconnected held trigger cannot fire');assert.equal(state.gas,0);
+pad.buttons[7]={pressed:false,value:0};c.poll(pad);pad.buttons[7]={pressed:true,value:1};c.poll(pad);assert.equal(state.pressed[7],1);
+pad.axes=[1,0,0,0];c.poll(pad);assert.equal(state.menuX,1);c.poll(pad);assert.equal(state.menuX,0);pad.axes[0]=0;c.poll(pad);pad.axes[0]=-1;c.poll(pad);assert.equal(state.menuX,-1);
+pad.buttons[4]={pressed:true,value:1};c.poll(pad);pad.buttons[4]={pressed:false,value:0};c.poll(pad);assert.equal(state.released[4],1,'hold-to-select wheel detects release');
+console.log('PASS radial deadzones, normalized diagonals, reused state, trigger pressure, edge/release input, disconnect/reconnect safety, stick menu navigation');
+
+const drive={heading:0,throttle:0,braking:false};
+state.move.x=1;state.gas=.5;state.brake=0;state.held[2]=0;
+controllerDrive(state,0,0,-10,.1,drive);assert.ok(drive.heading>0,'right steering turns right in world coordinates');assert.equal(drive.throttle,.5);
+controllerDrive(state,0,0,10,.1,drive);assert.ok(drive.heading<0,'reverse steering changes direction');
+state.brake=1;controllerDrive(state,0,0,-10,.1,drive);assert.equal(drive.braking,true);assert.equal(drive.throttle,0,'brake first stops forward travel');
+controllerDrive(state,0,0,0,.1,drive);assert.equal(drive.throttle,-.5,'reverse engages after stopping');
+state.held[2]=1;controllerDrive(state,0,0,0,.1,drive);assert.equal(drive.throttle,0,'handbrake suppresses throttle');
+console.log('PASS right/reverse steering, analog throttle, stop-before-reverse braking, handbrake');

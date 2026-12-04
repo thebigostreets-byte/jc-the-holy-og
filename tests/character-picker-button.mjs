@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+
+const source=await readFile(new URL('../jc-map-game.js',import.meta.url),'utf8');
+const handlers=[...source.matchAll(/playReturn\.onclick\s*=\s*[^;]+;/g)];
+assert.equal(handlers.length,1,'the play button must have one handler, without a later overwrite');
+const pickerFunction=source.match(/function openCharacterPicker\(\)\{[^\n]+\}/)?.[0];
+assert.ok(pickerFunction,'the character picker action exists');
+let focused=0,started=0;
+const picker={hidden:true,querySelector:()=>({focus:()=>focused++})};
+const context=vm.createContext({window:{JC_PLAYER_READY:false,JC_PRELOAD_READY:false},characterPicker:picker,playReturn:{},startQueued:false,setMode:()=>started++});
+vm.runInContext(pickerFunction+'\n'+handlers[0][0],context);
+context.playReturn.onclick();
+assert.equal(context.startQueued,true,'an early click queues startup');
+assert.equal(picker.hidden,true,'the picker stays closed while startup is incomplete');
+context.window.JC_PLAYER_READY=true;
+context.playReturn.onclick();
+assert.equal(picker.hidden,true,'player readiness alone cannot bypass preload');
+context.window.JC_PRELOAD_READY=true;
+context.playReturn.onclick();
+assert.equal(picker.hidden,false,'the ready play button opens the character picker');
+assert.equal(focused,1,'opening the picker focuses the first choice');
+assert.equal(started,0,'clicking play does not start a faction before a choice');
+console.log('PASS play button waits for startup and opens the character picker before gameplay.');

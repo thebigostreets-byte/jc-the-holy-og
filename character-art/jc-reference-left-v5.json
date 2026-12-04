@@ -1,0 +1,1087 @@
+{
+  "version": 5,
+  "faction": "jc",
+  "view": "left",
+  "cell": 256,
+  "columns": 8,
+  "rows": 9,
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle",
+      "source": "gmail-reference",
+      "offset": [
+        0.0,
+        0.8888888888888888
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 1,
+      "name": "blessing",
+      "source": "gmail-reference",
+      "offset": [
+        0.125,
+        0.8888888888888888
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 2,
+      "name": "healing",
+      "source": "gmail-reference",
+      "offset": [
+        0.25,
+        0.8888888888888888
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 3,
+      "name": "shield",
+      "source": "gmail-reference",
+      "offset": [
+        0.375,
+        0.8888888888888888
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 4,
+      "name": "reveal",
+      "source": "gmail-reference",
+      "offset": [
+        0.5,
+        0.8888888888888888
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 5,
+      "name": "lightning",
+      "source": "gmail-reference",
+      "offset": [
+        0.625,
+        0.8888888888888888
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 6,
+      "name": "spear",
+      "source": "gmail-reference",
+      "offset": [
+        0.75,
+        0.8888888888888888
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 7,
+      "name": "rain",
+      "source": "gmail-reference",
+      "offset": [
+        0.875,
+        0.8888888888888888
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 8,
+      "name": "teleport",
+      "source": "gmail-reference",
+      "offset": [
+        0.0,
+        0.7777777777777778
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 9,
+      "name": "corruption",
+      "source": "gmail-reference",
+      "offset": [
+        0.125,
+        0.7777777777777778
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 10,
+      "name": "crumble",
+      "source": "gmail-reference",
+      "offset": [
+        0.25,
+        0.7777777777777778
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 11,
+      "name": "telekinesis",
+      "source": "gmail-reference",
+      "offset": [
+        0.375,
+        0.7777777777777778
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 12,
+      "name": "redemption",
+      "source": "gmail-reference",
+      "offset": [
+        0.5,
+        0.7777777777777778
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 13,
+      "name": "divine-beam",
+      "source": "gmail-reference",
+      "offset": [
+        0.625,
+        0.7777777777777778
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 14,
+      "name": "hover",
+      "source": "gmail-reference",
+      "offset": [
+        0.75,
+        0.7777777777777778
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 15,
+      "name": "bank-left",
+      "source": "gmail-reference",
+      "offset": [
+        0.875,
+        0.7777777777777778
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 16,
+      "name": "bank-right",
+      "source": "gmail-reference",
+      "offset": [
+        0.0,
+        0.6666666666666667
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 17,
+      "name": "glide",
+      "source": "gmail-reference",
+      "offset": [
+        0.125,
+        0.6666666666666667
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 18,
+      "name": "rise",
+      "source": "gmail-reference",
+      "offset": [
+        0.25,
+        0.6666666666666667
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 19,
+      "name": "dive",
+      "source": "gmail-reference",
+      "offset": [
+        0.375,
+        0.6666666666666667
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 20,
+      "name": "fast-flight",
+      "source": "gmail-reference",
+      "offset": [
+        0.5,
+        0.6666666666666667
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 21,
+      "name": "brake-flight",
+      "source": "gmail-reference",
+      "offset": [
+        0.625,
+        0.6666666666666667
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 22,
+      "name": "descend",
+      "source": "gmail-reference",
+      "offset": [
+        0.75,
+        0.6666666666666667
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 23,
+      "name": "walk-0",
+      "source": "gmail-reference",
+      "offset": [
+        0.875,
+        0.6666666666666667
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 24,
+      "name": "walk-1",
+      "source": "gmail-reference",
+      "offset": [
+        0.0,
+        0.5555555555555556
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 25,
+      "name": "walk-2",
+      "source": "gmail-reference",
+      "offset": [
+        0.125,
+        0.5555555555555556
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 26,
+      "name": "walk-3",
+      "source": "gmail-reference",
+      "offset": [
+        0.25,
+        0.5555555555555556
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 27,
+      "name": "walk-4",
+      "source": "gmail-reference",
+      "offset": [
+        0.375,
+        0.5555555555555556
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 28,
+      "name": "walk-5",
+      "source": "gmail-reference",
+      "offset": [
+        0.5,
+        0.5555555555555556
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 29,
+      "name": "walk-6",
+      "source": "gmail-reference",
+      "offset": [
+        0.625,
+        0.5555555555555556
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 30,
+      "name": "walk-7",
+      "source": "gmail-reference",
+      "offset": [
+        0.75,
+        0.5555555555555556
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 31,
+      "name": "run-0",
+      "source": "gmail-reference",
+      "offset": [
+        0.875,
+        0.5555555555555556
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 32,
+      "name": "run-1",
+      "source": "gmail-reference",
+      "offset": [
+        0.0,
+        0.4444444444444444
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 33,
+      "name": "run-2",
+      "source": "gmail-reference",
+      "offset": [
+        0.125,
+        0.4444444444444444
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 34,
+      "name": "run-3",
+      "source": "gmail-reference",
+      "offset": [
+        0.25,
+        0.4444444444444444
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 35,
+      "name": "run-4",
+      "source": "gmail-reference",
+      "offset": [
+        0.375,
+        0.4444444444444444
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 36,
+      "name": "run-5",
+      "source": "gmail-reference",
+      "offset": [
+        0.5,
+        0.4444444444444444
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 37,
+      "name": "run-6",
+      "source": "gmail-reference",
+      "offset": [
+        0.625,
+        0.4444444444444444
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 38,
+      "name": "run-7",
+      "source": "gmail-reference",
+      "offset": [
+        0.75,
+        0.4444444444444444
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 39,
+      "name": "sidearm-ready",
+      "source": "gmail-reference",
+      "offset": [
+        0.875,
+        0.4444444444444444
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 40,
+      "name": "sidearm-recoil",
+      "source": "gmail-reference",
+      "offset": [
+        0.0,
+        0.33333333333333337
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 41,
+      "name": "rod-ready",
+      "source": "gmail-reference",
+      "offset": [
+        0.125,
+        0.33333333333333337
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 42,
+      "name": "rod-strike",
+      "source": "gmail-reference",
+      "offset": [
+        0.25,
+        0.33333333333333337
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 43,
+      "name": "sword-ready",
+      "source": "gmail-reference",
+      "offset": [
+        0.375,
+        0.33333333333333337
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 44,
+      "name": "sword-slash",
+      "source": "gmail-reference",
+      "offset": [
+        0.5,
+        0.33333333333333337
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 45,
+      "name": "sling-windup",
+      "source": "gmail-reference",
+      "offset": [
+        0.625,
+        0.33333333333333337
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 46,
+      "name": "sling-release",
+      "source": "gmail-reference",
+      "offset": [
+        0.75,
+        0.33333333333333337
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 47,
+      "name": "short-sword-ready",
+      "source": "gmail-reference",
+      "offset": [
+        0.875,
+        0.33333333333333337
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 48,
+      "name": "short-sword-slash",
+      "source": "gmail-reference",
+      "offset": [
+        0.0,
+        0.2222222222222222
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 49,
+      "name": "eden-sword-ready",
+      "source": "gmail-reference",
+      "offset": [
+        0.125,
+        0.2222222222222222
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 50,
+      "name": "eden-sword-slash",
+      "source": "gmail-reference",
+      "offset": [
+        0.25,
+        0.2222222222222222
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 51,
+      "name": "relic-hold",
+      "source": "gmail-reference",
+      "offset": [
+        0.375,
+        0.2222222222222222
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 52,
+      "name": "relic-lift",
+      "source": "gmail-reference",
+      "offset": [
+        0.5,
+        0.2222222222222222
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 53,
+      "name": "polearm-ready",
+      "source": "gmail-reference",
+      "offset": [
+        0.625,
+        0.2222222222222222
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 54,
+      "name": "polearm-thrust",
+      "source": "gmail-reference",
+      "offset": [
+        0.75,
+        0.2222222222222222
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 55,
+      "name": "combat-ready",
+      "source": "gmail-reference",
+      "offset": [
+        0.875,
+        0.2222222222222222
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 56,
+      "name": "windup",
+      "source": "gmail-reference",
+      "offset": [
+        0.0,
+        0.11111111111111116
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 57,
+      "name": "thrust",
+      "source": "gmail-reference",
+      "offset": [
+        0.125,
+        0.11111111111111116
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 58,
+      "name": "sweep",
+      "source": "gmail-reference",
+      "offset": [
+        0.25,
+        0.11111111111111116
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 59,
+      "name": "recoil",
+      "source": "gmail-reference",
+      "offset": [
+        0.375,
+        0.11111111111111116
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 60,
+      "name": "follow-through",
+      "source": "gmail-reference",
+      "offset": [
+        0.5,
+        0.11111111111111116
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 61,
+      "name": "recover",
+      "source": "gmail-reference",
+      "offset": [
+        0.625,
+        0.11111111111111116
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 62,
+      "name": "crouch",
+      "source": "gmail-reference",
+      "offset": [
+        0.75,
+        0.11111111111111116
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 63,
+      "name": "stagger",
+      "source": "gmail-reference",
+      "offset": [
+        0.875,
+        0.11111111111111116
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 64,
+      "name": "kneel",
+      "source": "gmail-reference",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 65,
+      "name": "dodge",
+      "source": "gmail-reference",
+      "offset": [
+        0.125,
+        0.0
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    },
+    {
+      "index": 66,
+      "name": "cast",
+      "source": "gmail-reference",
+      "offset": [
+        0.25,
+        0.0
+      ],
+      "repeat": [
+        0.125,
+        0.1111111111111111
+      ],
+      "aspect": 1,
+      "height": 3.4,
+      "footInset": 0.0390625
+    }
+  ],
+  "validation": {
+    "runtimeApproved": false,
+    "review": "chunk-4",
+    "reason": "Visible clipped character silhouettes, neighboring pose fragments and opaque backdrop contamination in the atlas cells. Retain source artwork for repair; use the existing animation sheets and articulated fallback at runtime."
+  }
+}

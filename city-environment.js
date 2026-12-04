@@ -1,10 +1,15 @@
+import {createAngelicStadium,stadiumBlocked,ANGELIC_STADIUM} from './angelic-stadium.js?v=photo-v1';
+import {loadStreetDetail,addStreetDetail} from './mapped-street-detail.js';
+import {loadMappedRecreation,addMappedRecreation} from './mapped-recreation.js';
+import {createBellagioWaterMaterial} from './bellagio-water.js';
 import * as THREE from './three.module.js';
-import {roadWidth,terrainSampler} from './city-roads.js';
+import {SPHERE_LANDMARK} from './sphere-landmark.js';
+import {roadWidth,terrainSampler} from './city-roads.js?v=vegas-parking-v1';
 
 // Real-world anchors use WGS84 coordinates. OSM-derived roads provide planting
 // corridors; palms are gameplay landscaping, not a surveyed tree inventory.
 const FEATURES={
-  sphere:{lon:-115.162069,lat:36.1212,tile:'C16_R15'},
+  sphere:{lon:SPHERE_LANDMARK.longitude,lat:SPHERE_LANDMARK.latitude,tile:SPHERE_LANDMARK.tile},
   bellagio:{lon:-115.17670,lat:36.11280,tile:'C15_R14'},
   flamingo:{lon:-115.17155,lat:36.11530,tile:'C15_R14'},
   wynn:{lon:-115.16008,lat:36.12650,tile:'C16_R15'}
@@ -24,14 +29,15 @@ function utm(lon,lat){
 function local(game,lon,lat){const [e,n]=utm(lon,lat);return [e-game.origin[0],game.origin[1]-n];}
 function tileAt(lon,lat){const [e,n]=utm(lon,lat);return `C${String(Math.floor((e-648949.782)/1000)).padStart(2,'0')}_R${String(Math.floor((n-3983561.814)/1000)).padStart(2,'0')}`;}
 function seeded(s){const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x);}
-function addSphere(game,root,feature){
- const [x,z]=local(game,feature.lon,feature.lat);
- // Use the loaded ground tile, not an async road sampler's transient zero.
- const terrain=terrainSampler(game.loaded.get(tileAt(feature.lon,feature.lat)));
- const terrainY=terrain?.(x,z),roadY=game.roads?.sample(x,z);
- const y=Number.isFinite(terrainY)?terrainY:Number.isFinite(roadY)?roadY:0;
+function addSphere(game,root){
+ const {easting,northing,foundation:y,radius,verticalRadius,podiumWidth,podiumHeight}=SPHERE_LANDMARK;
+ const x=easting-game.origin[0],z=game.origin[1]-northing;
+ const envelope=new THREE.Group();
+ envelope.position.set(x,y+verticalRadius,z);
+ envelope.scale.set(radius,verticalRadius,radius);
+ root.add(envelope);
  const shell=new THREE.SphereGeometry(1,48,32),skin=new THREE.MeshStandardMaterial({emissive:0xffffff,emissiveIntensity:1.7,roughness:.34,metalness:.12});
- const globe=new THREE.Mesh(shell,skin);globe.name='Sphere · rotating eye / demon / Earth display';globe.position.set(x,y+95,z);globe.scale.setScalar(79);root.add(globe);
+ const globe=new THREE.Mesh(shell,skin);globe.name='Sphere · rotating eye / demon / Earth display';envelope.add(globe);
  const skins=['eye','demon','earth'].map(name=>new THREE.TextureLoader().load(`./generated-assets/sphere-${name}-v${name==='demon'?'2':'1'}.webp`,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=2;}));
  let current=Math.floor(Math.random()*skins.length),gazeTarget=null,nextGaze=0,skinTimer=null;
  const setSkin=()=>{if(root.userData.disposed)return;if(skins.every(t=>t.image)){let next=current;while(next===current)next=Math.floor(Math.random()*skins.length);current=next;skin.map=skins[current];skin.emissiveMap=skins[current];skin.needsUpdate=true;globe.userData.theme=['EYE','DEMON','EARTH'][current];}skinTimer=setTimeout(setSkin,14000+Math.random()*42000);};
@@ -39,15 +45,15 @@ function addSphere(game,root,feature){
  const faceAxis=new THREE.Vector3(1,0,0),desiredRotation=new THREE.Quaternion(),targetPosition=new THREE.Vector3(),roll=new THREE.Quaternion();
  globe.userData.animate=(time)=>{
   applySkin();
-  if(time>=nextGaze||!gazeTarget){nextGaze=time+1800+Math.random()*2200;const player=game.player?.position,npcs=game.npcs?.npcs||[];let best=player?.clone?.()||null,bestD=best?globe.position.distanceToSquared(best):Infinity;
-   for(let i=0;i<Math.min(npcs.length,500);i++){const npc=npcs[i];if(!npc.position||npc.state==='falling'||npc.state==='dead')continue;const d=globe.position.distanceToSquared(npc.position);if(d<bestD){bestD=d;best=npc.position.clone();}}
+  if(time>=nextGaze||!gazeTarget){nextGaze=time+1800+Math.random()*2200;const player=game.player?.position,npcs=game.npcs?.npcs||[];let best=player?.clone?.()||null,bestD=best?envelope.position.distanceToSquared(best):Infinity;
+   for(let i=0;i<Math.min(npcs.length,500);i++){const npc=npcs[i];if(!npc.position||npc.state==='falling'||npc.state==='dead')continue;const d=envelope.position.distanceToSquared(npc.position);if(d<bestD){bestD=d;best=npc.position.clone();}}
    if(best)gazeTarget=best.add(new THREE.Vector3(0,1.5,0));
   }
-  if(gazeTarget){targetPosition.copy(gazeTarget).sub(globe.position).normalize();desiredRotation.setFromUnitVectors(faceAxis,targetPosition);roll.setFromAxisAngle(targetPosition,Math.sin(time*.0012)*.025);desiredRotation.premultiply(roll);globe.quaternion.slerp(desiredRotation,Math.min(1,.045));}
+  if(gazeTarget){targetPosition.copy(gazeTarget).sub(envelope.position).divide(envelope.scale).normalize();desiredRotation.setFromUnitVectors(faceAxis,targetPosition);roll.setFromAxisAngle(targetPosition,Math.sin(time*.0012)*.025);desiredRotation.premultiply(roll);globe.quaternion.slerp(desiredRotation,Math.min(1,.045));}
  };
- root.userData.timers=(root.userData.timers||[]).concat(skinTimer);
- const base=new THREE.Mesh(new THREE.CylinderGeometry(72,77,24,48,1,false),new THREE.MeshStandardMaterial({color:0x272a2e,roughness:.48,metalness:.58}));base.position.set(x,y+13,z);root.add(base);
- const belt=new THREE.Mesh(new THREE.CylinderGeometry(74,74,2.2,48),new THREE.MeshStandardMaterial({color:0xa58d68,metalness:.72,roughness:.25,emissive:0x39200c,emissiveIntensity:.45}));belt.position.set(x,y+27,z);root.add(belt);
+ root.userData.stopSphereTimer=()=>clearTimeout(skinTimer);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(podiumWidth,podiumHeight,podiumWidth),new THREE.MeshStandardMaterial({color:0x272a2e,roughness:.48,metalness:.58}));
+ base.position.set(x,y+podiumHeight/2,z);root.add(base);
  root.userData.sphereCollision={x,y,z};
  root.userData.disposeTextures=(root.userData.disposeTextures||[]).concat(skins);
 }
@@ -57,15 +63,19 @@ function addWater(game,root,feature,rx,rz,kind){
  const stone=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshStandardMaterial({color:0xb7ad9d,roughness:.82,side:THREE.DoubleSide}));stone.rotation.x=-Math.PI/2;stone.scale.set(rx+3,rz+3,1);group.add(stone);
  const water=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshPhysicalMaterial({color:0x4eafbf,roughness:.16,metalness:.18,clearcoat:.9,clearcoatRoughness:.08,transparent:true,opacity:.88,side:THREE.DoubleSide}));water.rotation.x=-Math.PI/2;water.scale.set(rx,rz,1);water.position.y=.22;group.add(water);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.025,6,96),new THREE.MeshStandardMaterial({color:0xd4c7a9,roughness:.4,metalness:.32}));rim.rotation.x=Math.PI/2;rim.scale.set(rx+1.5,rz+1.5,1);rim.position.y=.26;group.add(rim);
- if(kind.includes('Bellagio')){
-  const jetGeo=new THREE.ConeGeometry(.36,18,7),jetMat=new THREE.MeshBasicMaterial({color:0xbaf7ff,transparent:true,opacity:.49,depthWrite:false});
-  const jets=[];for(let i=0;i<29;i++){const a=i*Math.PI*2/29,r=i===0?0:.28+(i%4)*.13,jet=new THREE.Mesh(jetGeo,jetMat);jet.position.set(Math.cos(a)*rx*r,4,Math.sin(a)*rz*r);jet.scale.y=.12;jet.rotation.z=Math.cos(a)*.18;jet.rotation.x=-Math.sin(a)*.18;group.add(jet);jets.push({jet,phase:i*.41,height:8+(i%7)*2.1});}
-  group.userData.animate=(time)=>{for(const {jet,phase,height}of jets){const wave=(Math.sin(time*.00165+phase)+1)*.5;jet.scale.y=.18+wave*.9;jet.position.y=4+wave*height;}};
+ if(kind.includes('Mirror Shores')){
+  water.material.dispose();water.material=createBellagioWaterMaterial();
+  root.userData.disposeTextures=(root.userData.disposeTextures||[]).concat(water.material.normalMap);
+  const jetGeo=new THREE.ConeGeometry(.22,1,6),jetMat=new THREE.MeshBasicMaterial({color:0xc8f4ff,transparent:true,opacity:.47,depthWrite:false}),jets=[],jetCount=42;
+  const jetMesh=new THREE.InstancedMesh(jetGeo,jetMat,jetCount),dummy=new THREE.Object3D();jetMesh.name='Mirror Shores fountain spray';jetMesh.frustumCulled=false;
+  for(let i=0;i<jetCount;i++){const a=i*Math.PI*2/jetCount,r=i<28?.78:.42,phase=i*.41,outer=i<28,height=(outer?14:9)+(i%7)*1.65;jets.push({a,r,phase,height,outer});dummy.position.set(Math.cos(a)*rx*r,4,Math.sin(a)*rz*r);dummy.scale.set(.72,.1,.72);dummy.rotation.z=Math.cos(a)*.12;dummy.rotation.x=-Math.sin(a)*.12;dummy.updateMatrix();jetMesh.setMatrixAt(i,dummy.matrix);}
+  jetMesh.instanceMatrix.needsUpdate=true;group.add(jetMesh);
+  group.userData.animate=(time)=>{water.material.normalMap.offset.set((time*.000004)%1,(time*.000002)%1);for(let i=0;i<jets.length;i++){const {a,r,phase,height,outer}=jets[i],wave=(Math.sin(time*.00165+phase)+1)*.5;dummy.position.set(Math.cos(a)*rx*r,4+wave*height*.5,Math.sin(a)*rz*r);dummy.scale.set(outer?.72:.9,.12+wave*height,outer?.72:.9);dummy.rotation.z=Math.cos(a)*.12;dummy.rotation.x=-Math.sin(a)*.12;dummy.updateMatrix();jetMesh.setMatrixAt(i,dummy.matrix);}jetMesh.instanceMatrix.needsUpdate=true;};
   const center=new THREE.Mesh(new THREE.CylinderGeometry(4.8,5.5,1.4,20),new THREE.MeshStandardMaterial({color:0x98866e,roughness:.5}));center.position.y=.35;group.add(center);
  }
 }
 function addGolfTurf(game,root,feature){
- const [ax,az]=local(game,feature.lon,feature.lat),group=new THREE.Group();group.name='Wynn golf course · fairway, green and bunkers';root.add(group);
+ const [ax,az]=local(game,feature.lon,feature.lat),group=new THREE.Group();group.name='Gilded Horizon greens and gardens';root.add(group);
  const lawn=new THREE.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#366b37';ctx.fillRect(0,0,256,256);for(let i=0;i<18000;i++){const v=seeded(i+834)*100;ctx.fillStyle=`rgba(${24+v*.16|0},${65+v*.35|0},${24+v*.12|0},${.15+seeded(i+12)*.25})`;ctx.fillRect(seeded(i+8)*256,seeded(i+9)*256,1+seeded(i+10)*2,1+seeded(i+11)*2);}const tctx=ctx;return c;})());lawn.colorSpace=THREE.SRGBColorSpace;lawn.wrapS=lawn.wrapT=THREE.RepeatWrapping;lawn.repeat.set(4,2);
  const grass=new THREE.MeshStandardMaterial({map:lawn,color:0x9cbe83,roughness:1,side:THREE.DoubleSide}),green=new THREE.MeshStandardMaterial({color:0x39834b,roughness:1,side:THREE.DoubleSide}),sand=new THREE.MeshStandardMaterial({color:0xbda978,roughness:1,side:THREE.DoubleSide});
  const patches=[{x:300,z:-120,w:150,h:48,m:grass},{x:440,z:-78,w:58,h:45,m:green},{x:200,z:-188,w:94,h:42,m:grass},{x:510,z:-196,w:25,h:13,m:sand},{x:385,z:-30,w:21,h:12,m:sand}];
@@ -124,18 +134,63 @@ export function addRoadsidePalms(game,group,root,tileId,mobile){
  trunks.instanceMatrix.needsUpdate=true;leaves.instanceMatrix.needsUpdate=true;root.add(trunks,leaves);root.userData.treeGeometry=[trunk,leaf];root.userData.treeMaterials=[trunkMat,leafMat];root.userData.treeCount=candidates.length;return candidates.length;
 }
 export function createCityEnvironment(game,{mobile=matchMedia('(pointer:coarse), (max-width:800px)').matches}={}){
- const active=new Map(),pending=new Set(),processed=new WeakSet(),listeners=[],animated=[];let disposed=false;
- async function sync(){if(disposed)return;for(const [id,root]of active){root.visible=game.loaded.get(id)?.visible!==false;}for(const [id,root]of active)if(game.loaded.get(id)!==root.userData.source){game.scene.remove(root);root.traverse(o=>{o.geometry?.dispose?.();if(o.material&&!Array.isArray(o.material))o.material.dispose?.();});root.userData.disposeTextures?.forEach(t=>t.dispose());root.userData.treeMaterials?.forEach(m=>m.dispose());root.userData.treeGeometry?.forEach(g=>g.dispose());active.delete(id);}
-  for(const [id,group]of game.loaded){if((game.streamInfo?.().fullCity&&group.visible===false)||active.has(id)||pending.has(id)||processed.has(group))continue;pending.add(id);try{const response=await fetch(`./data/roads/${id}.json.gz`,{signal:AbortSignal.timeout(12000)});if(!response.ok)continue;let data=new Uint8Array(await response.arrayBuffer());if(data[0]===31&&data[1]===139)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());const records=JSON.parse(new TextDecoder().decode(data));group.userData._roadRecords=records;const root=new THREE.Group();root.name='City details '+id;root.userData.source=group;
-   if(id===tileAt(FEATURES.sphere.lon,FEATURES.sphere.lat))addSphere(game,root,FEATURES.sphere);
-   if(id===tileAt(FEATURES.bellagio.lon,FEATURES.bellagio.lat))addWater(game,root,FEATURES.bellagio,192,60,'Bellagio Fountains');
-   if(id===tileAt(FEATURES.flamingo.lon,FEATURES.flamingo.lat))addWater(game,root,FEATURES.flamingo,42,24,'Flamingo Wildlife Habitat ponds');
-   if(id===tileAt(FEATURES.wynn.lon,FEATURES.wynn.lat)){addWater(game,root,FEATURES.wynn,67,31,'Wynn Lake of Dreams');addGolfTurf(game,root,FEATURES.wynn);}
+ const active=new Map(),pending=new Set(),processed=new WeakSet(),listeners=[],animated=new Set();
+ let disposed=false,sphereCollision=null,stadiumCollision=null;
+ function unload(root){
+  if(root.userData.stadium)game.buildingViews?.unregisterLandmark('angelic-stadium',root.userData.stadium);
+  root.userData.disposed=true;
+  if(root.userData.stadiumCollision===stadiumCollision)stadiumCollision=null;
+  root.userData.stopSphereTimer?.();
+  if(root.userData.sphereCollision===sphereCollision)sphereCollision=null;
+  game.scene.remove(root);
+  const resources=new Set();
+  root.traverse(object=>{
+   animated.delete(object);
+   if(object.geometry)resources.add(object.geometry);
+   for(const material of [].concat(object.material||[]))resources.add(material);
+   if(object.isInstancedMesh)object.dispose();
+  });
+  for(const key of ['disposeTextures','treeMaterials','treeGeometry','golfMaterials']){
+   for(const resource of root.userData[key]||[])resources.add(resource);
+  }
+  for(const resource of resources)resource?.dispose?.();
+ }
+ async function sync(){
+  if(disposed)return;
+  for(const [id,root] of active){
+   if(game.loaded.get(id)===root.userData.source)continue;
+   unload(root);
+   processed.delete(root.userData.source);
+   active.delete(id);
+  }
+  for(const [id,group]of game.loaded){if(disposed)return;if(active.has(id)||pending.has(id)||processed.has(group))continue;pending.add(id);try{const response=await fetch(`./data/roads/${id}.json.gz`,{signal:AbortSignal.timeout(12000)});if(!response.ok)continue;let data=new Uint8Array(await response.arrayBuffer());if(data[0]===31&&data[1]===139)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());if(disposed||game.loaded.get(id)!==group)continue;const records=JSON.parse(new TextDecoder().decode(data));group.userData._roadRecords=records;const root=new THREE.Group();root.name='City details '+id;root.userData.source=group;
+   const [mapped,recreation]=await Promise.all([
+    loadStreetDetail(id).catch(error=>{console.warn('Street detail unavailable',error.message);return null;}),
+    loadMappedRecreation(id).catch(error=>{console.warn('Mapped recreation unavailable',error.message);return null;}),
+   ]);
+   if(disposed||game.loaded.get(id)!==group)continue;
+   if(mapped?.signals?.length&&game.roads?.whenTileReady)await game.roads.whenTileReady(id);
+   if(disposed||game.loaded.get(id)!==group)continue;
+   const localGround=terrainSampler(group);
+   if(mapped&&localGround)addStreetDetail(root,group,mapped,localGround,game.roads);
+   if(recreation&&localGround)addMappedRecreation(root,recreation,localGround,{software:game.renderer?.isCPURenderer});
+   if(id===ANGELIC_STADIUM.tile){const stadium=createAngelicStadium(game,terrainSampler(group));if(stadium){root.add(stadium);root.userData.stadium=stadium;
+    void stadium.userData.finishReady?.then(ready=>{
+      if(ready&&active.get(id)===root)game.buildingViews?.registerLandmark('angelic-stadium',stadium);
+    });
+    root.userData.stadiumCollision=stadium.userData.stadiumCollision;root.userData.disposeTextures=(root.userData.disposeTextures||[]).concat(stadium.userData.disposeTextures||[]);stadiumCollision=root.userData.stadiumCollision;}}
+   if(id===SPHERE_LANDMARK.tile&&!game.authenticDistrict)addSphere(game,root);
+   if(id===tileAt(FEATURES.bellagio.lon,FEATURES.bellagio.lat))addWater(game,root,FEATURES.bellagio,192,60,'Mirror Shores Fountains');
+   if(id===tileAt(FEATURES.flamingo.lon,FEATURES.flamingo.lat))addWater(game,root,FEATURES.flamingo,42,24,'Neon Gardens wildlife ponds');
+   if(id===tileAt(FEATURES.wynn.lon,FEATURES.wynn.lat)){addWater(game,root,FEATURES.wynn,67,31,'Gilded Horizon reflection lake');addGolfTurf(game,root,FEATURES.wynn);}
    for(const bridge of BRIDGES)if(tileAt(bridge.lon,bridge.lat)===id)addBridge(game,root,bridge);
-   const trees=addRoadsidePalms(game,group,root,id,mobile);processed.add(group);if(root.children.length){root.userData.treeCount=trees;root.traverse(o=>{if(o.userData.animate)animated.push(o);});game.scene.add(root);active.set(id,root);window.dispatchEvent(new CustomEvent('jc-city-details-loaded',{detail:{tile:id,objects:root.children.length,trees}}));}
+   const trees=addRoadsidePalms(game,group,root,id,mobile);processed.add(group);if(root.children.length){root.userData.treeCount=trees;root.traverse(o=>{if(o.userData.animate)animated.add(o);});game.scene.add(root);active.set(id,root);if(root.userData.sphereCollision)sphereCollision=root.userData.sphereCollision;window.dispatchEvent(new CustomEvent('jc-city-details-loaded',{detail:{tile:id,objects:root.children.length,trees}}));}
   }catch(e){console.warn('City detail stream unavailable for '+id,e.message);}finally{pending.delete(id);}await new Promise(resolve=>setTimeout(resolve,0));}}
  const listener=()=>sync();window.addEventListener('jc-tiles-loaded',listener);window.addEventListener('jc-roads-loaded',listener);listeners.push(['jc-tiles-loaded',listener],['jc-roads-loaded',listener]);const timer=setInterval(sync,2000);sync();
- return {sync,update(t){if(disposed)return;for(let i=animated.length-1;i>=0;i--){const object=animated[i];if(!object.parent||!object.userData.animate){animated.splice(i,1);continue;}object.userData.animate(t);}},stats:()=>({tiles:active.size,features:[...active.values()].reduce((n,r)=>n+r.children.length,0),trees:[...active.values()].reduce((n,r)=>n+(r.userData.treeCount||0),0)}),blockedAt(x,y,z,radius=1.2){for(const root of active.values()){const s=root.userData.sphereCollision;if(!s)continue;const dx=(x-s.x)/(79+radius),dy=(y+1.8-(s.y+95))/(57+radius),dz=(z-s.z)/(57+radius);if(dx*dx+dy*dy+dz*dz<1)return true;if(Math.hypot(x-s.x,z-s.z)<79+radius&&y<s.y+26&&y>s.y-2)return true;}return false;},dispose(){disposed=true;clearInterval(timer);for(const [e,f]of listeners)window.removeEventListener(e,f);for(const root of active.values()){root.userData.disposed=true;root.userData.timers?.forEach(clearTimeout);game.scene.remove(root);root.traverse(o=>{o.geometry?.dispose?.();if(o.material&&!Array.isArray(o.material))o.material.dispose?.();});root.userData.disposeTextures?.forEach(t=>t.dispose());root.userData.treeMaterials?.forEach(m=>m.dispose());root.userData.treeGeometry?.forEach(g=>g.dispose());}active.clear();animated.length=0;}};
+ return {sync,hasVisibleSphere:()=>sphereCollision!==null,update(t){if(disposed)return;for(const object of animated)object.userData.animate(t);},stats:()=>({tiles:active.size,features:[...active.values()].reduce((n,r)=>n+r.children.length,0),trees:[...active.values()].reduce((n,r)=>n+(r.userData.treeCount||0),0)}),blockedAt(x,y,z,radius=1.2){if(stadiumBlocked(stadiumCollision,x,y,z,radius))return true;const s=sphereCollision;if(!s)return false;const {radius:horizontal,verticalRadius,podiumWidth,podiumHeight}=SPHERE_LANDMARK;
+   const dx=(x-s.x)/(horizontal+radius),dy=(y+1.8-(s.y+verticalRadius))/(verticalRadius+radius),dz=(z-s.z)/(horizontal+radius);
+   if(dx*dx+dy*dy+dz*dz<1)return true;
+   return Math.abs(x-s.x)<podiumWidth/2+radius&&Math.abs(z-s.z)<podiumWidth/2+radius&&y<s.y+podiumHeight&&y+3.6>s.y;},dispose(){disposed=true;clearInterval(timer);for(const [e,f]of listeners)window.removeEventListener(e,f);for(const root of active.values())unload(root);active.clear();animated.clear();}};
 }
 export const cityFeatureAnchors=FEATURES;
 export {utm as projectToUTM11,tileAt as cityTileAt};

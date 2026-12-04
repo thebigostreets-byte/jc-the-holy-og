@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {needsBoundedCityDetail} from '../hd-quality.js';
+const renderer=name=>({getContext:()=>({getExtension:()=>({UNMASKED_RENDERER_WEBGL:1}),getParameter:()=>name})});
+assert.equal(needsBoundedCityDetail(renderer('ANGLE Intel UHD Graphics'),'balanced'),true);
+assert.equal(needsBoundedCityDetail(renderer('Google SwiftShader'),'balanced'),true);
+assert.equal(needsBoundedCityDetail(renderer('Google SwiftShader'),'hd'),true);
+assert.equal(needsBoundedCityDetail(renderer('llvmpipe'),'4k'),true);
+assert.equal(needsBoundedCityDetail(renderer('NVIDIA RTX 4080'),'balanced'),false);
+assert.equal(needsBoundedCityDetail(renderer('Intel Arc A770'),'balanced'),false);
+assert.equal(needsBoundedCityDetail(renderer('Intel UHD Graphics'),'hd'),false);
+assert.equal(needsBoundedCityDetail({getContext(){throw Error('unavailable');}},'balanced'),false);
+console.log('PASS Balanced bounds integrated GPU city detail, preserves dedicated GPU and explicit High/Ultra settings.');

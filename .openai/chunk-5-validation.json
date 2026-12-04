@@ -1,0 +1,636 @@
+{
+  "chunk": 5,
+  "objective": "Improve CPU city visibility during flight while preserving gameplay, source geometry and compact HUD",
+  "rootCauses": [
+    "Instance batches drew in authored index order and could consume the frame on distant/offscreen roof caps before nearby walls",
+    "Dense road meshes could consume root/global triangle budgets before other city roots",
+    "Averaged nonlinear NDC depth caused large near-clipped ground triangles to paint over nearby characters"
+  ],
+  "implementation": [
+    "Bound instance inspection to 12000 per frame, shared across batches; carry a scan cursor and up to 64 nearby references per batch for progressive discovery",
+    "Frustum-test individual instances before charging the draw budget; rank visible instances by camera distance",
+    "Share draw turns among nearby scene roots within 1500 metres before distant geometry; retain per-root ceiling",
+    "Limit each mesh submission to 256 triangles; preserve sprites when the geometry triangle ceiling is exhausted",
+    "Use linear camera depth for painter ordering and honor explicit render order",
+    "Use geometry bounding-sphere centers for distance instead of transform origin"
+  ],
+  "files": [
+    "cpu-renderer.js",
+    "tests/cpu-instance-priority.mjs",
+    "generated deployment assets"
+  ],
+  "validation": {
+    "suites": [
+      {
+        "test": "cpu-renderer",
+        "passed": true,
+        "output": "CPU renderer: shared Three scene projection, volume triangles, visibility/frustum, textures, instancing, near clipping, budgets, adapter API, Canvas2D-only checks passed.\n"
+      },
+      {
+        "test": "cpu-cinematic",
+        "passed": true,
+        "output": "PASS CPU cinematic uses shared scene/daylight/sunrise with zero GPU targets or shader passes.\n"
+      },
+      {
+        "test": "city-traffic",
+        "passed": true,
+        "output": "\u2714 CPU startup skips WebGL traffic preparation and retains live traffic (13.592936ms)\n\u2714 traffic bodies support shared photo-finish maps while retaining per-car tint (2.584064ms)\n\u2714 photographic traffic LOD uses stable eight-direction atlas cells (0.17888ms)\n\u2714 photographic traffic LOD has hysteresis and a safe missing-image fallback (0.104988ms)\n\u2714 city traffic can create and update vehicles for a loaded road tile (23.993525ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 47.236925\n"
+      },
+      {
+        "test": "facade-load-recovery",
+        "passed": true,
+        "output": "PASS fa\u00e7ade load recovery: shared promises, two-image mobile cap, bounded retries, retry after rejection, timeout cleanup, ignored late callbacks and partial texture disposal.\n"
+      },
+      {
+        "test": "photo-facade-loading",
+        "passed": true,
+        "output": "Photo facade loading passed: bounded crops, matching masks, shared eight-cell atlas, low-memory quality and legacy grid.\n"
+      },
+      {
+        "test": "facade-texture-budget",
+        "passed": true,
+        "output": "PASS selected device quality governs physical and photographic surface crops; constrained crops use one quarter the desktop texels\n"
+      },
+      {
+        "test": "release-experience",
+        "passed": true,
+        "output": "PASS release menu/help/photo ownership, slider shortcuts, camera restoration, queued close events, settings pause, hidden-tab/focus pause and recoverable save capture\n"
+      },
+      {
+        "test": "mission-first-session",
+        "passed": true,
+        "output": "PASS nearby first missions, contextual actions, range gating, one reward, invalid-target recovery and separate faction onboarding.\n"
+      },
+      {
+        "test": "hud-model",
+        "passed": true,
+        "output": "PASS: 43-power wheel pagination, circular radar projection, compass bearings, Superman ascent and neutral idle stance\n"
+      },
+      {
+        "test": "mobile-weapon-controls",
+        "passed": true,
+        "output": "PASS: desktop and mobile share a seven-weapon wheel; mobile has direct fire, targeting, and inventory controls.\n"
+      },
+      {
+        "test": "standard-controller",
+        "passed": true,
+        "output": "PASS radial deadzones, normalized diagonals, reused state, trigger pressure, edge/release input, disconnect/reconnect safety, stick menu navigation\nPASS right/reverse steering, analog throttle, stop-before-reverse braking, handbrake\n"
+      },
+      {
+        "test": "gesture-input",
+        "passed": true,
+        "output": "PASS: eight-way swipe, tap, hold, and cancel recognition\n"
+      },
+      {
+        "test": "gameplay-regressions",
+        "passed": true,
+        "output": "PASS: bounded effects, rain instancing, cleanup, teleport selection, rejected casts, storm limits, cooldowns and Sonic Boom state.\nPASS: all 44 ability handlers execute with valid targets and maintain finite grace.\nPASS: all 29 Satan ability handlers execute with valid targets and finite Grace.\n"
+      },
+      {
+        "test": "flight-state",
+        "passed": true,
+        "output": "PASS: flight mode transitions, clean takeoff/landing, glide/dive/boost switching, touchdown, recall reset and live pose priority\nPASS: analog air throttle, boost floor, air brake, ascent, directional, descent, landing and touchdown poses.\n"
+      },
+      {
+        "test": "flight-tuning",
+        "passed": true,
+        "output": "PASS cruise/turn/brake at 30/60/120 FPS, hover/climb/dive/bank attitudes, smooth rig motion, landing reset and reference costume\n"
+      },
+      {
+        "test": "flight-input-latency",
+        "passed": true,
+        "output": "PASS: Fly responds before crowd search, witnesses react over bounded frames, combat stays immediate.\n"
+      },
+      {
+        "test": "mobile-startup",
+        "passed": true,
+        "output": "{\"materialCopies\":650,\"imageSerializations\":0,\"buildings\":616,\"meshes\":1669,\"cooperativeYields\":285,\"landmarkDetails\":\"pass\",\"materialIsolation\":\"pass\"}\nPASS real tile parser memory rejection occurs before texture/material allocation\n"
+      },
+      {
+        "test": "startup-preload",
+        "passed": true,
+        "output": "PASS startup gate: all-detail completeness, nearby and balanced choices, shared preload, download/geometry retry, malformed mode results rejected and optional offline cache.\nPASS installed loading UI: three choices, malformed-load rejection, retry and mode switching keep Play gated; release Play prepares the complete world; successful readiness removes progress listeners.\n"
+      },
+      {
+        "test": "startup-progress-ui",
+        "passed": true,
+        "output": "PASS startup diagnostics: honest phase/node/attachment progress, elapsed and stall guidance, context-loss reload, retry readiness, gate-owned watchdog UI and fatal error recovery.\n"
+      },
+      {
+        "test": "background-startup",
+        "passed": true,
+        "output": "PASS startup continues with suspended frames; hidden tabs defer warnings and slow loads remain recoverable.\n"
+      },
+      {
+        "test": "webgl-fallback",
+        "passed": true,
+        "output": "PASS: WebGL 1 fallback and mobile-safe context settings.\n"
+      },
+      {
+        "test": "webgl2-startup",
+        "passed": true,
+        "output": "PASS actual full-game renderer startup: WebGL 2 preference, relaxed profiles, WebGL 1 recovery, CPU quality/fallback, forwarded GPU requirement, backend settings and failure recovery.\n"
+      },
+      {
+        "test": "render-lifecycle",
+        "passed": true,
+        "output": "PASS actual frame entry: kickoff, 600 steady frames, pause, hidden tab, error recovery and resume\nPASS paced city simulation retains elapsed time across skipped display ticks\nPASS settings pause/resume clears held input and velocity, resets clock and restores simulation\n"
+      },
+      {
+        "test": "predictive-streaming",
+        "passed": true,
+        "output": "PASS: travel prediction, memory ceilings, eviction, deduplication, request limits, stale-result rejection and retry.\nPASS: 14.4 km forward corridor, adaptive horizons, prioritized routes, stale-download cancellation and bounded multi-request preloading.\n"
+      },
+      {
+        "test": "buffer-demand-priority",
+        "passed": true,
+        "output": "PASS demand priority reproduction, bounded queue, device-aware compressed budgets and deferred tile decoding.\n"
+      },
+      {
+        "test": "local-city-assets",
+        "passed": true,
+        "output": "Verified local built/packed/source precedence, prepared and character fallbacks, GLB transport, asset 404s, path containment, and Vite routes.\n"
+      },
+      {
+        "test": "city-streaming",
+        "passed": true,
+        "output": "Strip stream verified: continuous route tiles, mapped Skyneedle viewpoint, recorded pod size/placement envelope and five-second retries. Original geographic audit unavailable.\n"
+      },
+      {
+        "test": "city-load-budget",
+        "passed": true,
+        "output": "PASS geometry accounting, device limits, pre-allocation rejection, packaged vehicle textures, full-world startup default, local imagery default\n"
+      },
+      {
+        "test": "city-facade-finish",
+        "passed": true,
+        "output": "PASS photo-derived pane/stone finish equations, roof preservation, near/far parity, bounded roughness and unchanged atlas/attribute budget. GPU rendering unverified.\n"
+      },
+      {
+        "test": "release-cache",
+        "passed": true,
+        "output": "PASS executable assets revalidate, validators and 304 preserved, geometry caches and API routes unchanged\n"
+      },
+      {
+        "test": "performance-guardrails",
+        "passed": true,
+        "output": "Performance guardrails passed: terrain probe reuse/cap, GLB decoding, and collision grid updates.\n"
+      },
+      {
+        "test": "device-worker",
+        "passed": true,
+        "output": "PASS device manifest and worker: 7136 hashed assets (shard bytes verified locally), all 1225 detailed tiles, offline routing, query handling and API isolation.\n"
+      },
+      {
+        "test": "whole-city-distance-parity",
+        "passed": true,
+        "output": "PASS: all 32,998 distant identities and 6,000 low-GPU representatives use near-building textures in two draws; coverage transitions preserve sky/whole modes\n"
+      },
+      {
+        "test": "city-proxy-tiles",
+        "passed": true,
+        "output": "PASS: 53 far LOD tiles cover Strip, Sphere, airport and Palms; 616 buildings batch into two draws per tile.\n"
+      },
+      {
+        "test": "control-upgrade",
+        "passed": true,
+        "output": "PASS: analog deadzone, frame-rate independent braking, chain scoring/reset, swept dash collision, roof clearance, phase traversal, wall sliding, deployed source parity\n"
+      },
+      {
+        "test": "flight-stream-retarget",
+        "passed": true,
+        "output": "PASS actual flight/loadArea integration: blocked old load aborts, new tile attaches, no stale decode, no duplicate requests, previous geometry retained, autopilot/landing protected.\n"
+      },
+      {
+        "test": "stream-shader-preparation",
+        "passed": true,
+        "output": "PASS 616-building preparation fixture: GPU 154 bounded batches; CPU 0 compile calls / 0 yields; obsolete work stops without reparenting.\n"
+      },
+      {
+        "test": "crash-recovery-251",
+        "passed": true,
+        "output": "PASS: actual day/night traversal skips containers; repeat switching preserves emission; streaming frees obsolete tiles before new allocation and preserves overlap.\n"
+      },
+      {
+        "test": "autopilot-hypersonic",
+        "passed": true,
+        "output": "PASS hypersonic autopilot cruises at 1,800 m/s with full long-range throttle and flight acceleration\n"
+      },
+      {
+        "test": "flight-straight-trajectories",
+        "passed": true,
+        "output": "PASS both factions: straight ascent, level world altitude, opposed vertical controls at 30/60/120 FPS\n"
+      },
+      {
+        "test": "rig-atlas-rejection",
+        "passed": true,
+        "output": "PASS visual rejection prevents 4 atlas image loads (2639892 source bytes), preserves all nine flight fallbacks and normal faction loading\n"
+      },
+      {
+        "test": "character-surface-mask",
+        "passed": true,
+        "output": "PASS authored paint on existing 3D meshes, preserved physical materials/alpha fallback, independent atlas sampling, side fade, motion stability, 67 pose projections and legacy/current rig metadata.\n"
+      },
+      {
+        "test": "pose-blend",
+        "passed": true,
+        "output": "PASS pose swap preserves outgoing frame UVs and crossfades within 70 ms.\n"
+      },
+      {
+        "test": "character-flight-geometry",
+        "passed": true,
+        "output": "PASS: all 55 articulated poses for both factions, horizontal cruise, vertical ascent, landing and bald Satan goatee\n"
+      },
+      {
+        "test": "jc-real-life-avatar",
+        "passed": true,
+        "output": "PASS: photoreal idle reference, animated walking/running/flight sheets, touch module, and custom cross shoes are wired and packaged\n"
+      },
+      {
+        "test": "sprite-coverage",
+        "passed": true,
+        "output": "PASS: 39 action frames plus complete 8-frame walk/run and 9-pose flight sheets are present and wired into the build.\n"
+      },
+      {
+        "test": "cpu-instance-priority",
+        "passed": true,
+        "output": "PASS nearby walls/roofs, bounded shared inspection, dense roads, source integrity, player submission and clipped-ground depth ordering\n"
+      }
+    ],
+    "passed": 47,
+    "total": 47,
+    "build": "passed",
+    "assetHashChecks": 7136,
+    "browserEntryGraphs": 5,
+    "dependencyLinks": 195,
+    "worker": "route/origin/NPC and Whisper forwarding fixtures passed, not live AI-provider calls",
+    "priorSourceRegression": "New visible late-index wall test fails against unchanged v458 CPU renderer and passes against candidate",
+    "diffCheck": "passed",
+    "browser": {
+      "engine": "Managed Chrome Canvas2D CPU mode",
+      "url": "http://127.0.0.1:4173/map.html?play=1&realism=1&quality=cpu&cpuStats=1",
+      "observed": [
+        "JC selection, takeoff and 6 m hover",
+        "Nearby block building walls are visible where baseline showed floating roof streaks",
+        "Complete JC silhouette and compact HUD retained",
+        "More scene meshes submitted under the same 6000 triangle ceiling"
+      ],
+      "evidence": [
+        ".openai/evidence/chunk5-before-cpu.jpg",
+        ".openai/evidence/chunk5-after-cpu.jpg"
+      ],
+      "notes": [
+        "Brief black canvas observed immediately after entering play during candidate review; settled without reload. Duration not benchmarked.",
+        "Background agent/simulation state varies between runs; paired views are visual evidence, not a controlled performance benchmark"
+      ]
+    }
+  },
+  "performance": {
+    "unchangedCaps": {
+      "triangles": 6000,
+      "drawnInstances": 1200,
+      "objects": 700,
+      "nodes": 20000,
+      "texturedTriangles": 800
+    },
+    "newBoundedWork": {
+      "instanceInspections": 12000,
+      "meshTrianglesPerSubmission": 256
+    },
+    "rawBrowserBefore": {
+      "stats": {
+        "nodes": 2403,
+        "objects": 26,
+        "instances": 1167,
+        "trianglesVisited": 6000,
+        "texturedTriangles": 323,
+        "culled": 943,
+        "budgetLimited": true,
+        "milliseconds": 16.9
+      },
+      "camera": [
+        -1995.8976844157703,
+        153.82651291439498,
+        3003.208481858803
+      ],
+      "triangles": 4264,
+      "covering": [],
+      "roots": [
+        {
+          "name": "JC white muscle coupe with gold trim",
+          "type": "Group",
+          "triangles": 12
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 2
+        },
+        {
+          "name": "JC soft contact shadow",
+          "type": "Mesh",
+          "triangles": 2
+        },
+        {
+          "name": "JC responsive photographic crowd",
+          "type": "Group",
+          "triangles": 20
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 320
+        },
+        {
+          "name": "3D JC / Satan rival",
+          "type": "Group",
+          "triangles": 12
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "Las Vegas \u2014 authored landmark district",
+          "type": "Group",
+          "triangles": 2
+        },
+        {
+          "name": "City details C15_R14",
+          "type": "Group",
+          "triangles": 12
+        },
+        {
+          "name": "",
+          "type": "Group",
+          "triangles": 12
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "Persistent photographed Strip terrain",
+          "type": "Group",
+          "triangles": 960
+        },
+        {
+          "name": "Far building proxies C16_R14",
+          "type": "Group",
+          "triangles": 0
+        },
+        {
+          "name": "Far building proxies C16_R15",
+          "type": "Group",
+          "triangles": 1344
+        },
+        {
+          "name": "Far building proxies C15_R14",
+          "type": "Group",
+          "triangles": 2400
+        },
+        {
+          "name": "Far building proxies C15_R15",
+          "type": "Group",
+          "triangles": 838
+        }
+      ]
+    },
+    "rawBrowserAfter": {
+      "stats": {
+        "nodes": 2399,
+        "objects": 105,
+        "instances": 40,
+        "instanceTests": 8553,
+        "trianglesVisited": 6000,
+        "texturedTriangles": 746,
+        "culled": 5071,
+        "budgetLimited": true,
+        "milliseconds": 29
+      },
+      "camera": [
+        -2000,
+        153.82635954101988,
+        3009
+      ],
+      "triangles": 1587,
+      "covering": [
+        {
+          "owner": "",
+          "root": "",
+          "material": "NAIP_ground",
+          "z": 71.85940967383152,
+          "color": "rgb(247,247,247)"
+        },
+        {
+          "owner": "",
+          "root": "",
+          "material": "NAIP_ground",
+          "z": 36.084022486967285,
+          "color": "rgb(247,247,247)"
+        },
+        {
+          "owner": "",
+          "root": "",
+          "material": "NAIP_ground",
+          "z": 36.08402248696725,
+          "color": "rgb(247,247,247)"
+        }
+      ],
+      "roots": [
+        {
+          "name": "JC white muscle coupe with gold trim",
+          "type": "Group",
+          "triangles": 96
+        },
+        {
+          "name": "Mapped roads C15_R14",
+          "type": "Group",
+          "triangles": 1280
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 2
+        },
+        {
+          "name": "JC soft contact shadow",
+          "type": "Mesh",
+          "triangles": 2
+        },
+        {
+          "name": "",
+          "type": "Group",
+          "triangles": 146
+        },
+        {
+          "name": "JC responsive photographic crowd",
+          "type": "Group",
+          "triangles": 468
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 256
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "Las Vegas \u2014 authored landmark district",
+          "type": "Group",
+          "triangles": 60
+        },
+        {
+          "name": "Persistent photographed Strip terrain",
+          "type": "Group",
+          "triangles": 1024
+        },
+        {
+          "name": "3D JC / Satan rival",
+          "type": "Group",
+          "triangles": 90
+        },
+        {
+          "name": "City details C15_R14",
+          "type": "Group",
+          "triangles": 60
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "",
+          "type": "Mesh",
+          "triangles": 8
+        },
+        {
+          "name": "Far building proxies C15_R14",
+          "type": "Group",
+          "triangles": 48
+        },
+        {
+          "name": "Far building proxies C16_R15",
+          "type": "Group",
+          "triangles": 52
+        },
+        {
+          "name": "Far building proxies C15_R15",
+          "type": "Group",
+          "triangles": 48
+        },
+        {
+          "name": "Mapped roads C15_R15",
+          "type": "Group",
+          "triangles": 1270
+        },
+        {
+          "name": "Mapped roads C14_R15",
+          "type": "Group",
+          "triangles": 768
+        },
+        {
+          "name": "always-on Las Vegas Strip skyline beacons",
+          "type": "Group",
+          "triangles": 124
+        },
+        {
+          "name": "Far building proxies C14_R14",
+          "type": "Group",
+          "triangles": 20
+        },
+        {
+          "name": "Far building proxies C14_R15",
+          "type": "Group",
+          "triangles": 40
+        },
+        {
+          "name": "Las Vegas detailed traffic \u00b7 C15_R14",
+          "type": "Group",
+          "triangles": 6
+        },
+        {
+          "name": "Identity-matched distant Las Vegas",
+          "type": "Group",
+          "triangles": 40
+        },
+        {
+          "name": "distinct-world-pickups",
+          "type": "Group",
+          "triangles": 36
+        }
+      ]
+    },
+    "interpretation": "Raw draw-time samples and object counts are single frames, not end-to-end FPS, speedup or controlled device benchmarks. New fixture verifies no draw/inspection budget overrun."
+  },
+  "limitations": [
+    "CPU uses painter ordering, coarse geometry and affine texture mapping; nearby walls are still plain and distant city detail remains incomplete",
+    "This is a rendering repair, not full GPU photorealism or release-day certification",
+    "Physical Android/Safari and GPU FPS/quality remain unverified",
+    "Long hypersonic route and startup black-transition timing are not benchmarked"
+  ],
+  "status": "Candidate validated; native deployment status is authoritative",
+  "nextPriority": "Improve CPU facade/terrain detail and measure GPU/device frame times and startup transitions",
+  "rollbackSource": "bd01c3865aacb2cc81c6d3fe20df4eef7f94edf8"
+}

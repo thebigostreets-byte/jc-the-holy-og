@@ -1,0 +1,461 @@
+{
+  "version": 1,
+  "project": "JC The Holy OG",
+  "status": "source-art-generated; runtime integration pending",
+  "stadium_name": "Angelic Stadium",
+  "assets": [
+    {
+      "asset_id": "jc-ground-v1",
+      "file": "jc-ground-v1.png",
+      "kind": "source-sprite-sheet",
+      "source": {
+        "provider": "built-in image_gen",
+        "original_file": "exec-072e5fb0-d0f9-40b8-96fc-d06779c2eeaf.png"
+      },
+      "dimensions_px": [
+        1254,
+        1254
+      ],
+      "sha256": "5dd4917b00f98120882be913c7b8a71afeb9f4ee016cd2633e74a9b3e8289942",
+      "requested_layout": {
+        "columns": 4,
+        "rows": 4,
+        "slots": 16
+      },
+      "validation": {
+        "decode": "passed",
+        "alpha_extrema": [
+          0,
+          255
+        ],
+        "low_alpha_nonzero_pixels_1_to_7": 945182,
+        "integer_equal_cells": false,
+        "runtimeApproved": false,
+        "segmentation": "unverified",
+        "visual_consistency": "review required",
+        "animation_loop": "unverified"
+      },
+      "license": {
+        "status": "unverified",
+        "commercial_use": null
+      },
+      "collision": {
+        "type": "none",
+        "note": "Source pixels are not authoritative collision geometry"
+      }
+    },
+    {
+      "asset_id": "jc-ground-v2",
+      "file": "jc-ground-v2.png",
+      "kind": "source-sprite-sheet",
+      "source": {
+        "provider": "built-in image_gen",
+        "original_file": "exec-e6eae1ac-fc61-4810-9fe9-d8fff1ab5dcf.png"
+      },
+      "dimensions_px": [
+        1254,
+        1254
+      ],
+      "sha256": "a07268ddb3e239685d1423ef75651bf5f40c4a9a9d761b0534b1d5d97c6073b7",
+      "requested_layout": {
+        "columns": 4,
+        "rows": 4,
+        "slots": 16
+      },
+      "validation": {
+        "decode": "passed",
+        "alpha_extrema": [
+          0,
+          255
+        ],
+        "low_alpha_nonzero_pixels_1_to_7": 317020,
+        "integer_equal_cells": false,
+        "runtimeApproved": false,
+        "segmentation": "unverified",
+        "visual_consistency": "review required",
+        "animation_loop": "unverified"
+      },
+      "license": {
+        "status": "unverified",
+        "commercial_use": null
+      },
+      "collision": {
+        "type": "none",
+        "note": "Source pixels are not authoritative collision geometry"
+      }
+    },
+    {
+      "asset_id": "jc-flight-v1",
+      "file": "jc-flight-v1.png",
+      "kind": "source-sprite-sheet",
+      "source": {
+        "provider": "built-in image_gen",
+        "original_file": "exec-b59b86f5-475f-4f9a-b113-63d4f3856862.png"
+      },
+      "dimensions_px": [
+        1254,
+        1254
+      ],
+      "sha256": "38a20b74cc8a8390eec6275f9832c52d97d4feeb4f5ca04cd4166b19472f01ef",
+      "requested_layout": {
+        "columns": 4,
+        "rows": 4,
+        "slots": 16
+      },
+      "validation": {
+        "decode": "passed",
+        "alpha_extrema": [
+          0,
+          255
+        ],
+        "low_alpha_nonzero_pixels_1_to_7": 620601,
+        "integer_equal_cells": false,
+        "runtimeApproved": false,
+        "segmentation": "unverified",
+        "visual_consistency": "review required",
+        "animation_loop": "unverified"
+      },
+      "license": {
+        "status": "unverified",
+        "commercial_use": null
+      },
+      "collision": {
+        "type": "none",
+        "note": "Source pixels are not authoritative collision geometry"
+      }
+    },
+    {
+      "asset_id": "jc-combat-v1",
+      "file": "jc-combat-v1.png",
+      "kind": "source-sprite-sheet",
+      "source": {
+        "provider": "built-in image_gen",
+        "original_file": "exec-10255705-c72a-465b-b05d-d0fe4fd87a0f.png"
+      },
+      "dimensions_px": [
+        1254,
+        1254
+      ],
+      "sha256": "9abf3f31369e07bf93a85c45de999f0b8de949c784cc9ca371071749ee1306fd",
+      "requested_layout": {
+        "columns": 4,
+        "rows": 4,
+        "slots": 16
+      },
+      "validation": {
+        "decode": "passed",
+        "alpha_extrema": [
+          0,
+          255
+        ],
+        "low_alpha_nonzero_pixels_1_to_7": 1185965,
+        "integer_equal_cells": false,
+        "runtimeApproved": false,
+        "segmentation": "unverified",
+        "visual_consistency": "review required",
+        "animation_loop": "unverified"
+      },
+      "license": {
+        "status": "unverified",
+        "commercial_use": null
+      },
+      "collision": {
+        "type": "none",
+        "note": "Source pixels are not authoritative collision geometry"
+      }
+    },
+    {
+      "asset_id": "jc-powers-v1",
+      "file": "jc-powers-v1.png",
+      "kind": "source-sprite-sheet",
+      "source": {
+        "provider": "built-in image_gen",
+        "original_file": "exec-9de23c6c-1214-4828-87a0-f72b14250bb4.png"
+      },
+      "dimensions_px": [
+        1247,
+        1261
+      ],
+      "sha256": "3f0850d5af1ec10d056de4a904cd508a183dbadca51cd4c24bb619176a8dc310",
+      "requested_layout": {
+        "columns": 4,
+        "rows": 4,
+        "slots": 16
+      },
+      "validation": {
+        "decode": "passed",
+        "alpha_extrema": [
+          0,
+          255
+        ],
+        "low_alpha_nonzero_pixels_1_to_7": 1106509,
+        "integer_equal_cells": false,
+        "runtimeApproved": false,
+        "segmentation": "unverified",
+        "visual_consistency": "review required",
+        "animation_loop": "unverified"
+      },
+      "license": {
+        "status": "unverified",
+        "commercial_use": null
+      },
+      "collision": {
+        "type": "none",
+        "note": "Source pixels are not authoritative collision geometry"
+      }
+    },
+    {
+      "asset_id": "stadium-exterior-reference-v1",
+      "file": "stadium-exterior-reference-v1.png",
+      "kind": "architectural-reference-sheet",
+      "source": {
+        "provider": "built-in image_gen",
+        "original_file": "exec-d99718ca-9d27-413b-9f53-79041ce90087.png"
+      },
+      "dimensions_px": [
+        1254,
+        1254
+      ],
+      "sha256": "47e05e83833054c80b098ac4edddf7dee23333d93b72d5d5344030f216a844d6",
+      "requested_layout": {
+        "columns": 4,
+        "rows": 4,
+        "slots": 16
+      },
+      "validation": {
+        "decode": "passed",
+        "alpha_extrema": [
+          255,
+          255
+        ],
+        "low_alpha_nonzero_pixels_1_to_7": 0,
+        "integer_equal_cells": false,
+        "runtimeApproved": false,
+        "segmentation": "unverified",
+        "visual_consistency": "review required",
+        "animation_loop": "unverified"
+      },
+      "license": {
+        "status": "unverified",
+        "commercial_use": null
+      },
+      "collision": {
+        "type": "none",
+        "note": "Source pixels are not authoritative collision geometry"
+      }
+    },
+    {
+      "asset_id": "angelic-stadium-v1",
+      "file": "angelic-stadium-v1.png",
+      "kind": "architectural-reference-sheet",
+      "source": {
+        "provider": "built-in image_gen",
+        "original_file": "exec-22084c87-c475-4eab-86f8-4a0ac0d9cfcd.png"
+      },
+      "dimensions_px": [
+        1254,
+        1254
+      ],
+      "sha256": "a6842607cba2af5d166fac6827275167c103b775a09b7846fe2e220b4bc83660",
+      "requested_layout": {
+        "columns": 4,
+        "rows": 4,
+        "slots": 16
+      },
+      "validation": {
+        "decode": "passed",
+        "alpha_extrema": [
+          255,
+          255
+        ],
+        "low_alpha_nonzero_pixels_1_to_7": 0,
+        "integer_equal_cells": false,
+        "runtimeApproved": false,
+        "segmentation": "unverified",
+        "visual_consistency": "review required",
+        "animation_loop": "unverified"
+      },
+      "license": {
+        "status": "unverified",
+        "commercial_use": null
+      },
+      "collision": {
+        "type": "none",
+        "note": "Source pixels are not authoritative collision geometry"
+      }
+    }
+  ],
+  "jc_pose_slots": 64,
+  "pose_order": {
+    "ground": [
+      "idle",
+      "walk-contact-left",
+      "walk-contact-right",
+      "run-left",
+      "run-right",
+      "sprint-left",
+      "sprint-right",
+      "crouch-idle",
+      "crouch-step",
+      "jump-takeoff",
+      "jump-rise",
+      "jump-apex",
+      "fall",
+      "landing-recovery",
+      "climb-reach",
+      "vault"
+    ],
+    "flight": [
+      "hover",
+      "ascent",
+      "descent",
+      "cruise",
+      "boost",
+      "dive",
+      "brake",
+      "bank-left",
+      "bank-right",
+      "strafe-left",
+      "strafe-right",
+      "roll-left",
+      "roll-right",
+      "launch",
+      "soft-touchdown",
+      "hard-landing"
+    ],
+    "combat": [
+      "guard",
+      "left-jab",
+      "right-cross",
+      "front-kick",
+      "roundhouse",
+      "dodge-low",
+      "dodge-side",
+      "block",
+      "sidearm-ready",
+      "sidearm-aim",
+      "sidearm-recoil",
+      "sidearm-reload",
+      "sword-ready",
+      "sword-windup",
+      "sword-follow-through",
+      "sword-block"
+    ],
+    "powers": [
+      "telekinesis-push",
+      "telekinesis-pull",
+      "call-lightning",
+      "charge-energy",
+      "release-beam",
+      "heal",
+      "shield",
+      "ground-shockwave",
+      "prayer",
+      "point-target",
+      "offer-help",
+      "kneeling-blessing",
+      "hit-recoil",
+      "pain-crouch",
+      "recover-balance",
+      "victory"
+    ]
+  },
+  "pose_order_note": "Requested row-major action intentions; some stride silhouettes are too similar. Frame segmentation and action/loop validation remain pending. Ground v2 is an attempted correction, not 16 additional actions.",
+  "shared_jc_prompt_spec": {
+    "reference": "../jc-hero-reference-v1.png",
+    "identity": "Preserve face, olive complexion, long wavy brown hair, full beard, hood-up white tracksuit, gold drawstring tips and white gold-cross high-tops",
+    "camera": "front three-quarter orthographic requested",
+    "lighting": "neutral studio requested",
+    "background": "transparent requested",
+    "layout": "4 x 4 isolated full-body poses requested"
+  },
+  "stadium_prompt_spec": {
+    "display_name": "Angelic Stadium",
+    "reference_source_url": "https://www.allegiantstadium.com/assets/img/night-stadium-1600x1000-062421-b68f46d25f.jpg",
+    "source_page": "https://www.allegiantstadium.com/community/supplier-diversity-program",
+    "views_requested": [
+      {
+        "azimuth_degrees": 0,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 30,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 60,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 90,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 120,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 150,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 180,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 210,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 240,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 270,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 300,
+        "elevation_degrees": 15
+      },
+      {
+        "azimuth_degrees": 330,
+        "elevation_degrees": 15
+      },
+      {
+        "view": "roof-overhead"
+      },
+      {
+        "view": "front-left-aerial"
+      },
+      {
+        "view": "rear-right-aerial"
+      },
+      {
+        "view": "street-entrance"
+      }
+    ],
+    "verified_angles": null,
+    "materials": [
+      "pearl white",
+      "gold trim",
+      "pale blue glass"
+    ],
+    "features": [
+      "wing-shaped entrance canopies",
+      "cross details",
+      "luminous roof halo"
+    ],
+    "branding": "ANGELIC STADIUM",
+    "geometry_accuracy": "generated approximation, not a surveyed or reconstructed mesh"
+  },
+  "next_gates": [
+    "normalize/cut out each pose without cell bleed",
+    "verify opposite gait phases and generate in-between frames",
+    "generate and validate rear and side directions",
+    "define per-frame foot pivots and attachment points",
+    "validate stadium camera-angle continuity and build collision/3D geometry",
+    "import and render in the game before release"
+  ],
+  "live_game_modified": false
+}

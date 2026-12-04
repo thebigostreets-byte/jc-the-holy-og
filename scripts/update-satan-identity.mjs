@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+let s=readFileSync('jc-map-game.js','utf8');
+const start=s.indexOf('function createDevilHat(parent){'),end=s.indexOf('const legacyPoseLoads=',start);
+if(start>=0&&end>start)s=s.slice(0,start)+s.slice(end);
+s=s.replace('let devilHat=null;','').replace('  devilHat=createDevilHat(player);','').replace('devilHat?.userData.update(performance.now());','');
+s=s.replaceAll('bald red-skinned Satan wearing a black sweatsuit and a flaming HELL YES hat; no wings','bald red-skinned Satan with a black goatee wearing a black sweatsuit; no hat or wings').replaceAll('satan-picker-portrait-v2.webp','satan-picker-portrait-v3.webp');
+writeFileSync('jc-map-game.js',s);
+const test='tests/character-selection-visuals.mjs';
+writeFileSync(test,readFileSync(test,'utf8').replaceAll('satan-picker-portrait-v2','satan-picker-portrait-v3'));
+const manifest='scripts/public-assets.json',assets=JSON.parse(readFileSync(manifest,'utf8'));
+if(!assets.includes('character-art/satan-picker-portrait-v3.webp'))assets.push('character-art/satan-picker-portrait-v3.webp');
+writeFileSync(manifest,JSON.stringify(assets,null,4)+'\n');

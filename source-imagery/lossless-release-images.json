@@ -1,0 +1,101 @@
+[
+  {
+    "source": "assets/loading/vegas-at-dusk-v1.png",
+    "target": "assets/loading/vegas-at-dusk-v1.webp",
+    "width": 1672,
+    "height": 941,
+    "rgbaSha256": "2501dea62d3ca0da82d5ba465726b9df5f2731270fcd1e0eb7f7bd2a0ea52985",
+    "sourceBytes": 2956925,
+    "targetBytes": 2311892
+  },
+  {
+    "source": "assets/blender/resort-facade-v2.png",
+    "target": "assets/blender/resort-facade-v2.webp",
+    "width": 1254,
+    "height": 1254,
+    "rgbaSha256": "039c23cb99f05ed3861c1a2728829c1662e7017d4088f574a6074aeff142c305",
+    "sourceBytes": 2599486,
+    "targetBytes": 1827460
+  },
+  {
+    "source": "assets/generated/vegas-distant-mirage-v1.png",
+    "target": "assets/generated/vegas-distant-mirage-v1.webp",
+    "width": 1254,
+    "height": 1254,
+    "rgbaSha256": "9bb13e2a1cbca90c7bba45809c6f3422d6a77b25c33b99f856c26c7839aff943",
+    "sourceBytes": 2215623,
+    "targetBytes": 1580118
+  },
+  {
+    "source": "npc-avatars/civilian-05.png",
+    "target": "npc-avatars/civilian-05.webp",
+    "width": 263,
+    "height": 660,
+    "rgbaSha256": "4c0a57a6c62ddf420d4c1935009d4baaa647a123fff491614c192d982ea78129",
+    "sourceBytes": 287688,
+    "targetBytes": 154134
+  },
+  {
+    "source": "npc-avatars/civilian-06.png",
+    "target": "npc-avatars/civilian-06.webp",
+    "width": 203,
+    "height": 654,
+    "rgbaSha256": "32e2b2f0b58d4ed37e9fb5d6f98b4b7aa405656b4c46f65eaa3fa7bb7e597abe",
+    "sourceBytes": 240746,
+    "targetBytes": 117626
+  },
+  {
+    "source": "npc-avatars/civilian-07.png",
+    "target": "npc-avatars/civilian-07.webp",
+    "width": 259,
+    "height": 664,
+    "rgbaSha256": "9f478f7accb87aa3d985298d2f076ba4b7e9af06587b70c65cfbe044a637ee14",
+    "sourceBytes": 295207,
+    "targetBytes": 157410
+  },
+  {
+    "source": "npc-avatars/civilian-08.png",
+    "target": "npc-avatars/civilian-08.webp",
+    "width": 231,
+    "height": 658,
+    "rgbaSha256": "3a417d618a247a21a288e27cabd354228db675e62368005cb63b6acbd3b182ba",
+    "sourceBytes": 258172,
+    "targetBytes": 134304
+  },
+  {
+    "source": "npc-avatars/authority-05.png",
+    "target": "npc-avatars/authority-05.webp",
+    "width": 248,
+    "height": 615,
+    "rgbaSha256": "a38a20c042fa742aaba331c836039af5dce33f510fe1e388f30f3ee824dba052",
+    "sourceBytes": 246044,
+    "targetBytes": 130448
+  },
+  {
+    "source": "npc-avatars/authority-06.png",
+    "target": "npc-avatars/authority-06.webp",
+    "width": 249,
+    "height": 615,
+    "rgbaSha256": "9252d8a3279d7f69d8a8905188df8cfeb8cb62fae229f1267eab9a9b4b29e08d",
+    "sourceBytes": 308637,
+    "targetBytes": 159778
+  },
+  {
+    "source": "npc-avatars/authority-07.png",
+    "target": "npc-avatars/authority-07.webp",
+    "width": 257,
+    "height": 637,
+    "rgbaSha256": "e8440bdea96dac0b91ce596ef3a9cefb4eafd309ac91ff68cfc6894f728d4470",
+    "sourceBytes": 269812,
+    "targetBytes": 149168
+  },
+  {
+    "source": "npc-avatars/authority-08.png",
+    "target": "npc-avatars/authority-08.webp",
+    "width": 252,
+    "height": 634,
+    "rgbaSha256": "ae73a59f35c49a1350cbd9ae24d08e63262edb7535300ce64da851ab66864da6",
+    "sourceBytes": 239489,
+    "targetBytes": 130552
+  }
+]

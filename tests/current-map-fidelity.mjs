@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import * as THREE from '../three.module.js';
+import {CITY_PLAY_ZONES,cityPlayZoneTiles} from '../city-play-zones.js';
+import {SPHERE_LANDMARK} from '../sphere-landmark.js';
+import {createStripSkylineMarkers} from '../strip-skyline-markers.js';
+import {createVegasAuthenticPlan,VEGAS_PLAN_ORIGIN} from '../vegas-authentic-plan.js';
+
+const {manifest}=JSON.parse(await readFile(new URL('../city-manifest.json',import.meta.url),'utf8'));
+assert.deepEqual(manifest.boundsEPSG32611,[648949.782,3983561.814,683949.782,4018561.814]);
+assert.equal(manifest.sections.length,1225);
+assert.deepEqual(CITY_PLAY_ZONES.releaseCorridor.columns,[12,19]);
+assert.deepEqual(CITY_PLAY_ZONES.releaseCorridor.rows,[9,20]);
+assert.equal(cityPlayZoneTiles(CITY_PLAY_ZONES.releaseCorridor,manifest.sections).length,96);
+
+const scene=new THREE.Scene();
+const beacons=createStripSkylineMarkers(THREE,scene,VEGAS_PLAN_ORIGIN);
+const sphere=scene.getObjectByName('Sphere distant skyline model');
+const shell=scene.getObjectByName('Sphere always-on skyline shell');
+scene.updateMatrixWorld(true);
+const envelope=new THREE.Box3().setFromObject(shell,true);
+const size=envelope.getSize(new THREE.Vector3());
+assert(Math.abs(size.x-157.2768)<1e-5,'skyline shell is 516 ft wide');
+assert(Math.abs(size.y-111.5568)<1e-5,'skyline shell is 366 ft tall');
+assert(Math.abs(envelope.min.y-SPHERE_LANDMARK.foundation)<1e-5,'skyline shell reaches the authored foundation');
+const detailed=createVegasAuthenticPlan().properties.find(property=>property.key==='sphere');
+const detailedShell=detailed.parts.find(part=>part.s==='sphere');
+assert.deepEqual(detailed.position,sphere.position.toArray(),'both landmarks use the projected world anchor');
+assert.deepEqual(detailedShell.d,shell.scale.toArray(),'both landmarks use the same radii');
+assert.equal(sphere.visible,true);
+beacons.update(1000,new Map(),{sphereVisible:true});
+assert.equal(sphere.visible,false,'the visible nearby Sphere replaces the fallback');
+beacons.update(1100,new Map(),{sphereVisible:false});
+assert.equal(sphere.visible,true,'the fallback returns when the nearby Sphere unloads');
+beacons.dispose();
+console.log('PASS: unchanged world and release bounds, sourced Sphere proportions and seamless detail handoff');

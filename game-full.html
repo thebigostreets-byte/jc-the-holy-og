@@ -3,16 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="refresh" content="0;url=./map.html?play=1">
-  <meta name="theme-color" content="#091018">
-  <title>JC THE HOLY OG · Opening game</title>
-  <style>
-    :root{color-scheme:dark}body{min-height:100vh;margin:0;display:grid;place-items:center;background:#091018;color:#f5ead0;font:16px Arial,sans-serif}
-    main{padding:24px;text-align:center}a{color:#f0cf7e}
-  </style>
-  <script>location.replace(new URL("./map.html?play=1",location.href).href);</script>
+  <meta name="robots" content="noindex">
+  <title>JC The Holy OG</title>
+  <script>
+    (() => {
+      const destination = new URL("/map.html", location.origin);
+      const incoming = new URLSearchParams(location.search);
+      destination.searchParams.set("play", "1");
+      for (const key of ["quality", "safe"]) {
+        if (incoming.has(key)) destination.searchParams.set(key, incoming.get(key));
+      }
+      location.replace(destination.href);
+    })();
+  </script>
 </head>
 <body>
-  <main><p>Opening the playable Las Vegas build…</p><a href="./map.html?play=1">Continue to the game</a></main>
+  <p>Opening the playable Las Vegas game… <a href="/map.html?play=1">Continue</a></p>
 </body>
 </html>

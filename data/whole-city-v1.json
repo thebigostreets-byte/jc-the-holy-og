@@ -1,0 +1,14 @@
+{
+  "bounds": [
+    648949.782,
+    3983561.814,
+    683949.782,
+    4018561.814
+  ],
+  "sectionCount": 1225,
+  "sourceFeatures": 535375,
+  "representativeBuildings": 32998,
+  "gridMetres": 150,
+  "rawBytes": 1055960,
+  "policy": "Single full-extent distant city layer; highest building per 150 m cell; detailed nearby geometry remains streamed."
+}

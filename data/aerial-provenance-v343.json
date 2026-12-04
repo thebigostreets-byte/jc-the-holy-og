@@ -1,0 +1,15 @@
+{
+  "source": "USDA NAIP ImageServer",
+  "service": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer",
+  "crs": "EPSG:32611",
+  "tileMeters": 1000,
+  "pixels": 1536,
+  "added": [
+    "C15_R12",
+    "C15_R16",
+    "C16_R16",
+    "C16_R17",
+    "C17_R18"
+  ],
+  "retrieved": "2026-10-15"
+}

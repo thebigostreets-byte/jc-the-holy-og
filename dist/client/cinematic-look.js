@@ -1,130 +1,37 @@
-import * as THREE from './three.module.js';
-
-// Bounded full-screen glow. Two small blur targets, no per-building lights.
-export function createCinematicLook(game, mobile=false) {
-  const {renderer,scene,camera}=game;
-  const skyFallback=new THREE.Color(0x101a30),daySky=new THREE.Color(0x8fc5e3);
-  let sky=skyFallback,sunrise=false,baseTime='night';
-  const hemispheres=[];
-  scene.background=sky;scene.fog=new THREE.FogExp2(0x172238,mobile?.00044:.00028);
-  renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;
-  if('useLegacyLights' in renderer) renderer.useLegacyLights=false;
-  renderer.shadowMap.enabled=!mobile;
-  if(!mobile) renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  scene.traverse(o=>{
-    if(o.isHemisphereLight){hemispheres.push(o);o.intensity=.34;o.color.set(0xb9caeb);o.groundColor.set(0x342a24);}
-    if(o.isDirectionalLight){o.color.set(0xfff1d2);o.intensity=2.2;o.castShadow=!mobile;}
-    if(o.isMesh&&o.material){
-      const materials=Array.isArray(o.material)?o.material:[o.material];
-      for(const material of materials){
-        if(material.isMeshStandardMaterial||material.isMeshPhysicalMaterial){
-          material.envMapIntensity=Math.max(.55,material.envMapIntensity||0);
-          material.roughness=THREE.MathUtils.clamp(material.roughness??.72,.24,.96);
-        }
-      }
-      if(!mobile){o.receiveShadow=true;}
-    }
-  });
-  const sun=new THREE.DirectionalLight(0xffe3b8,mobile?1.7:3.1);
-  sun.position.set(650,900,-420);sun.castShadow=!mobile;
-  if(!mobile){
-    sun.shadow.mapSize.set(2048,2048);
-    sun.shadow.camera.left=-420;sun.shadow.camera.right=420;sun.shadow.camera.top=420;sun.shadow.camera.bottom=-420;
-    sun.shadow.camera.near=20;sun.shadow.camera.far=2200;sun.shadow.bias=-.00012;sun.shadow.normalBias=.035;
-  }
-  scene.add(sun);
-  const rim=new THREE.DirectionalLight(0x8db8ff,mobile?.55:1.15);rim.position.set(-900,360,-700);scene.add(rim);
-  new THREE.TextureLoader().load('./assets/jc-storm-sky.webp',t=>{
-    t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;
-    sky=t;scene.environment=t;applyLighting();
-  },undefined,()=>{});
-  const rt=new THREE.WebGLRenderTarget(1,1,{type:renderer.extensions?.has('EXT_color_buffer_float')?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:true,stencilBuffer:false});
-  const a=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false}),b=a.clone();
-  const passScene=new THREE.Scene(),passCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-  const vertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-  const blur=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,
-    uniforms:{source:{value:null},stepUV:{value:new THREE.Vector2()},threshold:{value:0}},vertexShader:vertex,
-    fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform vec2 stepUV;uniform float threshold;
+var be=Object.defineProperty;var f=(C,x)=>be(C,"name",{value:x,configurable:!0});import*as t from"./three.module.js";import{realismEnabled as Me}from"./blender-realism.js";import{createOutdoorLighting as Se}from"./outdoor-lighting.js?v=15";import{createAtmosphereSky as Ue}from"./atmosphere-sky.js?v=1";export function createCinematicLook(C,x=!1,{lowGpu:P=!1}={}){const{renderer:n,scene:a,camera:d}=C,T=Me(),oe=P||n.isCPURenderer?{get:f(()=>null,"get")}:Se(n),X=n.isCPURenderer?null:Ue(a,d,x);let _=new t.Color(527387),s=!1,o=T;const ie=new t.Color(7973334),se=new t.Color(9546167),V=[],Y=new t.Vector3(.039,.448,-.893).normalize(),le=new t.Texture,E=new t.SpriteMaterial({map:le,transparent:!0,depthWrite:!1,fog:!1,toneMapped:!1,color:12105912}),c=new t.Sprite(E);c.name="Sharp lunar surface",c.scale.set(1120,1120,1),c.renderOrder=-100,c.visible=!1,a.add(c),new t.TextureLoader().load("./assets/jc-sharp-moon.webp",e=>{e.colorSpace=t.SRGBColorSpace,e.minFilter=t.LinearFilter,e.generateMipmaps=!1,E.map=e,E.needsUpdate=!0,c.userData.ready=!0,c.visible=!a.userData.jcSkyViewActive&&!s&&!o},void 0,()=>{});const G=new t.FogExp2(1120036,18e-6);a.backgroundBlurriness=0,a.background=_,a.fog=G,a.userData.jcSyncAtmosphere=v,a.traverse(e=>{e.isHemisphereLight&&(V.push({light:e,color:e.color.clone(),groundColor:e.groundColor?.clone(),intensity:e.intensity}),e.intensity=.52),e.isDirectionalLight&&(V.push({light:e,color:e.color.clone(),intensity:e.intensity}),e.color.set(8886987),e.intensity=.62)});const W=new t.DirectionalLight(16763034,.24);if(W.position.set(-900,300,-700),a.add(W),n.toneMapping=t.ACESFilmicToneMapping,n.toneMappingExposure=.9,new t.TextureLoader().load("./assets/jc-vegas-night-sky.webp",e=>{e.colorSpace=t.SRGBColorSpace,e.mapping=t.EquirectangularReflectionMapping,_=e,a.userData.jcSkyViewActive||(a.backgroundIntensity=.55),v()},void 0,()=>{}),n.isCPURenderer)return{render(){c.position.copy(d.position).addScaledVector(Y,1e4),c.visible=!a.userData.jcSkyViewActive&&!!c.userData.ready&&!s&&!o,n.render(a,d)},update(){},impact(){},setGlow(){},setSunrise(e){s!==!!e&&(s=!!e,v())},setDayMode(e){o=!!e,v()}};const u=new t.WebGLRenderTarget(1,1,{type:n.extensions?.has("EXT_color_buffer_float")?t.HalfFloatType:t.UnsignedByteType,depthBuffer:!0,stencilBuffer:!1});u.samples=0,u.depthTexture=new t.DepthTexture(1,1,t.UnsignedIntType),u.depthTexture.minFilter=u.depthTexture.magFilter=t.NearestFilter;const h=new t.WebGLRenderTarget(1,1,{type:u.texture.type,depthBuffer:!1}),q=h.clone(),k=new t.Scene,H=new t.OrthographicCamera(-1,1,1,-1,0,1),K="varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}",g=new t.ShaderMaterial({depthTest:!1,depthWrite:!1,toneMapped:!1,uniforms:{source:{value:null},stepUV:{value:new t.Vector2},threshold:{value:0}},vertexShader:K,fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform vec2 stepUV;uniform float threshold;
     vec3 bright(vec2 uv){vec3 c=texture2D(source,uv).rgb;return c*smoothstep(threshold,threshold+.2,max(c.r,max(c.g,c.b)));}
-    void main(){vec3 c=bright(vUv)*.227027;c+=(bright(vUv+stepUV*1.384615)+bright(vUv-stepUV*1.384615))*.316216;c+=(bright(vUv+stepUV*3.230769)+bright(vUv-stepUV*3.230769))*.070270;gl_FragColor=vec4(c,1.);}`});
-  const composite=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:true,
-    uniforms:{base:{value:rt.texture},glow:{value:b.texture},strength:{value:mobile?.24:.34}},vertexShader:vertex,
-    fragmentShader:`varying vec2 vUv;uniform sampler2D base,glow;uniform float strength;
-    void main(){vec3 c=texture2D(base,vUv).rgb+texture2D(glow,vUv).rgb*strength;
+    void main(){vec3 c=bright(vUv)*.227027;c+=(bright(vUv+stepUV*1.384615)+bright(vUv-stepUV*1.384615))*.316216;c+=(bright(vUv+stepUV*3.230769)+bright(vUv-stepUV*3.230769))*.070270;gl_FragColor=vec4(c,1.);}`}),R=new t.ShaderMaterial({depthTest:!1,depthWrite:!1,toneMapped:!0,uniforms:{base:{value:u.texture},depthMap:{value:u.depthTexture},texel:{value:new t.Vector2(1,1)},cameraRange:{value:new t.Vector2(d.near,d.far)},projectionScale:{value:1},glow:{value:q.texture},strength:{value:x?.14:.2}},vertexShader:K,fragmentShader:`varying vec2 vUv;uniform sampler2D base,glow,depthMap;uniform float strength,projectionScale;uniform vec2 texel,cameraRange;
+    float linearDepth(vec2 uv){float z=texture2D(depthMap,clamp(uv,texel,1.-texel)).r;return cameraRange.x*cameraRange.y/(cameraRange.y-z*(cameraRange.y-cameraRange.x));}
+    float luminance(vec3 c){return dot(c,vec3(.299,.587,.114));}
+    vec3 smoothEdges(){
+      vec3 center=texture2D(base,vUv).rgb;
+      vec3 nw=texture2D(base,vUv+texel*vec2(-1.,-1.)).rgb,ne=texture2D(base,vUv+texel*vec2(1.,-1.)).rgb;
+      vec3 sw=texture2D(base,vUv+texel*vec2(-1.,1.)).rgb,se=texture2D(base,vUv+texel*vec2(1.,1.)).rgb;
+      float lc=luminance(center),lnw=luminance(nw),lne=luminance(ne),lsw=luminance(sw),lse=luminance(se);
+      float lo=min(lc,min(min(lnw,lne),min(lsw,lse))),hi=max(lc,max(max(lnw,lne),max(lsw,lse)));
+      if(hi-lo<max(.025,hi*.1))return center;
+      vec2 dir=vec2(-((lnw+lne)-(lsw+lse)),(lnw+lsw)-(lne+lse));
+      float reduce=max((lnw+lne+lsw+lse)*.03125,.0078125);
+      dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+reduce),vec2(-8.),vec2(8.))*texel;
+      vec3 a=.5*(texture2D(base,vUv+dir*(-1./6.)).rgb+texture2D(base,vUv+dir*(1./6.)).rgb);
+      vec3 b=a*.5+.25*(texture2D(base,vUv-dir*.5).rgb+texture2D(base,vUv+dir*.5).rgb);
+      float lb=luminance(b);return lb<lo||lb>hi?a:b;
+    }
+    float contactShade(){
+      float raw=texture2D(depthMap,vUv).r;if(raw>.99999)return 1.;
+      float z=linearDepth(vUv);if(z>650.)return 1.;
+      vec2 radius=texel*clamp(projectionScale*1.8/max(z,1.),2.,28.);
+      float occlusion=0.;
+      for(int i=0;i<8;i++){
+        float angle=float(i)*2.399963;vec2 offset=vec2(cos(angle),sin(angle))*radius*(.4+.075*float(i));
+        float delta=z-linearDepth(vUv+offset);
+        occlusion+=smoothstep(.08,.6,delta)*(1.-smoothstep(1.2,4.,abs(delta)));
+      }
+      return 1.-occlusion*.045*(1.-smoothstep(200.,650.,z));
+    }
+    void main(){vec3 c=smoothEdges()*contactShade()+texture2D(glow,vUv).rgb*strength;
     c=mix(c,c*vec3(.93,.98,1.06),.17);vec2 p=vUv-.5;c*=1.-.22*dot(p,p);
     gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
-    }`});
-  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),blur);passScene.add(quad);
-  // Keep mobile play on one scene render; the desktop glow stack costs three
-  // additional full-screen passes and competes with streamed city geometry.
-  const size=new THREE.Vector2();let width=0,height=0,enabled=!mobile;
-  function render(){
-    if(!enabled){renderer.render(scene,camera);return;}
-    renderer.getDrawingBufferSize(size);
-    if(width!==size.x||height!==size.y){width=size.x;height=size.y;rt.setSize(width,height);a.setSize(Math.max(1,width>>2),Math.max(1,height>>2));b.setSize(a.width,a.height);}
-    try{
-      renderer.setRenderTarget(rt);renderer.render(scene,camera);
-      quad.material=blur;blur.uniforms.source.value=rt.texture;blur.uniforms.threshold.value=.64;blur.uniforms.stepUV.value.set(1.4/a.width,0);
-      renderer.setRenderTarget(a);renderer.render(passScene,passCamera);
-      blur.uniforms.source.value=a.texture;blur.uniforms.threshold.value=0;blur.uniforms.stepUV.value.set(0,1.4/a.height);
-      renderer.setRenderTarget(b);renderer.render(passScene,passCamera);
-      quad.material=composite;renderer.setRenderTarget(null);renderer.render(passScene,passCamera);
-    }catch(error){enabled=false;renderer.setRenderTarget(null);renderer.render(scene,camera);console.warn('Cinematic glow disabled; gameplay retained',error);}
-  }
-  // Reused geometry and finite pools keep flight/impact effects predictable on phones.
-  const ringGeometry=new THREE.TorusGeometry(1,.025,4,56);
-  const rings=Array.from({length:8},()=>{const mesh=new THREE.Mesh(ringGeometry,new THREE.MeshBasicMaterial({color:0xffd486,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));mesh.visible=false;scene.add(mesh);return {mesh,life:0,max:1,impact:false};});
-  const sparkCount=mobile?96:192,positions=new Float32Array(sparkCount*3),colors=new Float32Array(sparkCount*3);
-  const sparks=Array.from({length:sparkCount},()=>({life:0,max:1,v:new THREE.Vector3()}));
-  positions.fill(-100000);
-  const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.BufferAttribute(positions,3));geom.setAttribute('color',new THREE.BufferAttribute(colors,3));
-  const sparkMaterial=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
-    vertexShader:'attribute vec3 color;varying vec3 vColor;void main(){vColor=color;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(140./max(1.,-p.z),1.,7.);}',
-    fragmentShader:'varying vec3 vColor;void main(){float a=1.-smoothstep(.12,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(vColor,a);}'});
-  const points=new THREE.Points(geom,sparkMaterial);points.frustumCulled=false;scene.add(points);
-  let ringCursor=0,sparkCursor=0,lastRing=0,now=0;
-  const zAxis=new THREE.Vector3(0,0,1),direction=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
-  const flare=new THREE.PointLight(0xffc27d,0,100,2);scene.add(flare);let flareLife=0;
-  function ring(position,normal,impact=false){const r=rings[ringCursor++%rings.length];r.mesh.position.copy(position);r.mesh.quaternion.setFromUnitVectors(zAxis,normal);r.life=r.max=impact?1.25:.65;r.impact=impact;r.mesh.visible=true;}
-  function impact(position){
-    ring(position,up,true);flare.position.copy(position).addScaledVector(up,5);flareLife=.35;
-    for(let n=0;n<sparkCount;n++){const i=sparkCursor++%sparkCount,s=sparks[i];s.life=s.max=.5+Math.random()*1.2;s.v.set((Math.random()-.5)*36,Math.random()*24,(Math.random()-.5)*36);positions.set(position.toArray(),i*3);}
-  }
-  function update(dt,time,position,velocity,flying,boost,playing){
-    now=time;points.visible=playing;flare.visible=playing;
-    if(playing&&flying&&velocity.lengthSq()>9&&now-lastRing>(boost?95:220)){lastRing=now;direction.copy(velocity).normalize();ring(position.clone().addScaledVector(up,1.8),direction);}
-    for(const r of rings){r.life=Math.max(0,r.life-dt);r.mesh.visible=playing&&r.life>0;if(!r.life)continue;const age=1-r.life/r.max;const scale=r.impact?2+age*32:1.5+age*(boost?5:3);r.mesh.scale.setScalar(scale);r.mesh.material.opacity=(1-age)*(r.impact?.85:.55);}
-    for(let i=0;i<sparkCount;i++){const s=sparks[i];if(s.life<=0)continue;s.life-=dt;s.v.y-=12*dt;for(let j=0;j<3;j++)positions[i*3+j]+=s.v.getComponent(j)*dt;const fade=Math.max(0,s.life/s.max);colors.set([fade,fade*.57,fade*.15],i*3);if(!fade)positions[i*3+1]=-100000;}
-    geom.attributes.position.needsUpdate=true;geom.attributes.color.needsUpdate=true;
-    flareLife=Math.max(0,flareLife-dt);flare.intensity=flareLife*220;
-  }
-  function applyLighting(){
-    const mode=sunrise?'sunrise':baseTime;
-    if(mode==='day'){
-      scene.background=daySky;scene.fog.color.set(0xb7cfda);scene.fog.density=mobile?.00022:.00013;
-      sun.color.set(0xfff1d3);sun.intensity=mobile?2.8:4.8;sun.position.set(520,1050,-260);
-      rim.color.set(0xb7d5ff);rim.intensity=mobile?.32:.62;
-      for(const hemi of hemispheres){hemi.intensity=mobile?.72:1.0;hemi.color.set(0xd7eaff);hemi.groundColor.set(0x756850);}
-      scene.environmentIntensity=mobile?.18:.34;renderer.toneMappingExposure=1.16;composite.uniforms.strength.value=mobile?.08:.12;
-    }else if(mode==='sunrise'){
-      scene.background=new THREE.Color(0xf2b783);scene.fog.color.set(0x8f756c);scene.fog.density=mobile?.00036:.00022;
-      sun.color.set(0xffc58f);sun.intensity=mobile?2.15:3.8;sun.position.set(650,900,-420);
-      rim.color.set(0xff7f62);rim.intensity=mobile?.85:1.5;
-      for(const hemi of hemispheres){hemi.intensity=mobile?.52:.72;hemi.color.set(0xffd3b1);hemi.groundColor.set(0x5b4038);}
-      scene.environmentIntensity=mobile?.22:.45;renderer.toneMappingExposure=1.08;composite.uniforms.strength.value=mobile?.16:.22;
-    }else{
-      scene.background=sky;scene.fog.color.set(0x172238);scene.fog.density=mobile?.00044:.00028;
-      sun.color.set(0xffe3b8);sun.intensity=mobile?1.7:3.1;sun.position.set(650,900,-420);
-      rim.color.set(0x8db8ff);rim.intensity=mobile?.55:1.15;
-      for(const hemi of hemispheres){hemi.intensity=.34;hemi.color.set(0xb9caeb);hemi.groundColor.set(0x342a24);}
-      scene.environmentIntensity=mobile?.28:.62;renderer.toneMappingExposure=1.03;composite.uniforms.strength.value=mobile?.24:.34;
-    }
-  }
-  function setTimeOfDay(mode='night'){baseTime=mode==='day'?'day':'night';applyLighting();return baseTime;}
-  function setSunrise(active){active=!!active;if(active===sunrise)return;sunrise=active;applyLighting();}
-  applyLighting();
-  return {render,update,impact,setSunrise,setTimeOfDay,getTimeOfDay:()=>baseTime,setGlow:on=>{enabled=!!on;}};
-}
+    }`}),I=new t.Mesh(new t.PlaneGeometry(2,2),g);k.add(I);const b=new t.Vector2;let M=0,S=0,O=!x&&!P;const A=globalThis.window?.JC_GRAPHICS_QUALITY||"balanced",ce=A==="4k"?8294400:A==="hd"?6e6:786432,ue=A==="4k"?4096:A==="hd"?3840:1280;function de(){if(c.position.copy(d.position).addScaledVector(Y,1e4),c.visible=!a.userData.jcSkyViewActive&&!!c.userData.ready&&!s&&!o,X?.render(L*.001),!O){n.render(a,d);return}if(n.getDrawingBufferSize(b),M!==b.x||S!==b.y){M=b.x,S=b.y;const r=Math.min(1,Math.sqrt(ce/Math.max(1,M*S)),ue/Math.max(M,S)),p=Math.max(1,Math.floor(M*r)),l=Math.max(1,Math.floor(S*r));u.setSize(p,l),h.setSize(Math.max(1,p>>2),Math.max(1,l>>2)),q.setSize(h.width,h.height)}R.uniforms.texel.value.set(1/u.width,1/u.height),R.uniforms.cameraRange.value.set(d.near,d.far),R.uniforms.projectionScale.value=u.height/(2*Math.tan((d.fov||42)*Math.PI/360));const e=n.toneMapping;try{n.toneMapping=t.NoToneMapping,n.setRenderTarget(u),n.render(a,d),I.material=g,g.uniforms.source.value=u.texture,g.uniforms.threshold.value=.64,g.uniforms.stepUV.value.set(1.4/h.width,0),n.setRenderTarget(h),n.render(k,H),g.uniforms.source.value=h.texture,g.uniforms.threshold.value=0,g.uniforms.stepUV.value.set(0,1.4/h.height),n.setRenderTarget(q),n.render(k,H),I.material=R,n.toneMapping=e,n.setRenderTarget(null),n.render(k,H)}catch(r){n.toneMapping=e,O=!1,n.setRenderTarget(null),n.render(a,d),console.warn("Cinematic glow disabled; gameplay retained",r)}}f(de,"render");const fe=new t.TorusGeometry(1,.025,4,56),N=Array.from({length:8},()=>{const e=new t.Mesh(fe,new t.MeshBasicMaterial({color:16766086,transparent:!0,opacity:0,depthWrite:!1,blending:t.AdditiveBlending,toneMapped:!1}));return e.visible=!1,a.add(e),{mesh:e,life:0,max:1,impact:!1}}),w=x?96:192,U=new Float32Array(w*3),Z=new Float32Array(w*3),$=Array.from({length:w},()=>({life:0,max:1,v:new t.Vector3}));U.fill(-1e5);const D=new t.BufferGeometry;D.setAttribute("position",new t.BufferAttribute(U,3)),D.setAttribute("color",new t.BufferAttribute(Z,3));const pe=new t.ShaderMaterial({transparent:!0,depthWrite:!1,blending:t.AdditiveBlending,toneMapped:!1,vertexShader:"attribute vec3 color;varying vec3 vColor;void main(){vColor=color;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(140./max(1.,-p.z),1.,7.);}",fragmentShader:"varying vec3 vColor;void main(){float a=1.-smoothstep(.12,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(vColor,a);}"}),J=new t.Points(D,pe);J.frustumCulled=!1,a.add(J);let me=0,he=0,ee=0,L=0;const ge=new t.Vector3(0,0,1),te=new t.Vector3,Q=new t.Vector3(0,1,0),F=new t.PointLight(16761469,0,100,2);F.name="Pooled cinematic impact light",a.add(F);let z=0;function re(e,r,p=!1){const l=N[me++%N.length];l.mesh.position.copy(e),l.mesh.quaternion.setFromUnitVectors(ge,r),l.life=l.max=p?1.25:.65,l.impact=p,l.mesh.visible=!0}f(re,"ring");function ve(e){re(e,Q,!0),F.position.copy(e).addScaledVector(Q,5),z=.35;for(let r=0;r<w;r++){const p=he++%w,l=$[p];l.life=l.max=.5+Math.random()*1.2,l.v.set((Math.random()-.5)*36,Math.random()*24,(Math.random()-.5)*36),U.set(e.toArray(),p*3)}}f(ve,"impact");function xe(e,r,p,l,ne,ae,j){L=r,G.density=s?16e-6:o||ne?14e-6:18e-6,J.visible=j,j&&ne&&l.lengthSq()>9&&L-ee>(ae?95:220)&&(ee=L,te.copy(l).normalize(),re(p.clone().addScaledVector(Q,1.8),te));for(const i of N){if(i.life=Math.max(0,i.life-e),i.mesh.visible=j&&i.life>0,!i.life)continue;const m=1-i.life/i.max,y=i.impact?2+m*32:1.5+m*(ae?5:3);i.mesh.scale.setScalar(y),i.mesh.material.opacity=(1-m)*(i.impact?.85:.55)}for(let i=0;i<w;i++){const m=$[i];if(m.life<=0)continue;m.life-=e,m.v.y-=12*e;for(let B=0;B<3;B++)U[i*3+B]+=m.v.getComponent(B)*e;const y=Math.max(0,m.life/m.max);Z.set([y,y*.57,y*.15],i*3),y||(U[i*3+1]=-1e5)}D.attributes.position.needsUpdate=!0,D.attributes.color.needsUpdate=!0,z=Math.max(0,z-e),F.intensity=j?z*220:0}f(xe,"update");function v(){const e=!!a.userData.jcSkyViewActive;c.visible=!e&&!!c.userData.ready&&!o&&!s,X?.setTimeOfDay(!e&&s,!e&&o),e||(a.background=s?new t.Color(16374972):o?ie:_),G.color.copy(s?new t.Color(12953998):o?se:new t.Color(1120036)),W.intensity=s?1.5:o?T?.12:1:.24;for(const r of V)r.groundColor&&r.light.groundColor.copy(r.groundColor),r.light.intensity=s?Math.max(r.intensity,1):o?r.intensity>0?Math.max(r.intensity,1.15):r.intensity:r.intensity*.55,o?r.light.color.set(r.light.isHemisphereLight?14806527:16769723):r.light.color.copy(r.color);if(!s&&!o&&C.setNightLighting?.(!0),a.environment=oe.get(s?"sunrise":o?"day":"night"),a.environmentIntensity=T&&o?.7:1,T&&o){n.toneMappingExposure=.95;for(const r of V)r.light.isDirectionalLight?(r.light.color.set(16774110),r.light.intensity=2.1):r.light.isHemisphereLight&&(r.light.color.set(14149626),r.light.groundColor.set(9404522),r.light.intensity=.65)}}f(v,"syncTime");function we(e){e!==s&&(s=e,v())}f(we,"setSunrise");function ye(e){return o=!!e,v(),o}return f(ye,"setDayMode"),v(),{render:de,update:xe,impact:ve,setSunrise:we,setDayMode:ye,setGlow:f(e=>{O=!!e&&!P},"setGlow")}}f(createCinematicLook,"createCinematicLook");

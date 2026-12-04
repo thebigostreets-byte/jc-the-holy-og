@@ -1,0 +1,36 @@
+{
+  "asset_id": "ast_traffic_sedan_photo_36view",
+  "version": 1,
+  "kind": "directional-sprite-atlas",
+  "name": "Photorealistic unbranded traffic sedan, 10-degree turnaround",
+  "tags": ["vehicle", "traffic", "photorealistic", "lod", "36-direction", "10-degree"],
+  "source": {
+    "type": "generated",
+    "provider": "OpenAI image generation",
+    "original": "source/traffic-sedan-36view-v1-unvalidated.png",
+    "sha256": "9486f201e2f4acb2969ebb28830fce97cea236137523f09db91b54dd7d9bd439"
+  },
+  "export": {
+    "file": "traffic-car-36view-v1.webp",
+    "dimensions_px": [1536, 1026],
+    "grid": [6, 6],
+    "cell_px": [256, 171],
+    "frame_order": "front at index 0, then clockwise 10-degree increments through index 35",
+    "sha256": "f1bf8958ac85d5b4834ea99065389e5d3e538c8344067a36f50758440fff91da"
+  },
+  "world_scale": {"unit": "meter", "width": 4.8, "height": 2.25},
+  "pivot": {"x": 0.5, "y": 1.0},
+  "collision": {"type": "separate-simulation-volume", "artifact": "city-traffic.js"},
+  "license": {"status": "unverified", "commercial_use": null},
+  "validation": {
+    "status": "passed",
+    "checks": [
+      "true alpha channel",
+      "36 directional slots at 10-degree selection intervals",
+      "consistent subject",
+      "power-of-two export",
+      "separate gameplay collision"
+    ]
+  },
+  "relationships": ["city-traffic.js"]
+}

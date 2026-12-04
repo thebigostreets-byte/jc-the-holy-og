@@ -1,8 +1,1 @@
-// Limit changes in velocity by acceleration, while keeping response independent of FPS.
-export function accelerateVelocity(velocity,desired,speed,rate,acceleration,dt){
- const step=Math.max(0,Math.min(.05,dt)),blend=1-Math.exp(-rate*step);
- let dx=(desired.x*speed-velocity.x)*blend,dy=(desired.y*speed-velocity.y)*blend,dz=(desired.z*speed-velocity.z)*blend;
- const length=Math.hypot(dx,dy,dz),limit=Math.max(0,acceleration)*step,scale=length>limit&&length>0?limit/length:1;
- velocity.x+=dx*scale;velocity.y+=dy*scale;velocity.z+=dz*scale;
- return velocity;
-}
+var b=Object.defineProperty;var u=(n,t)=>b(n,"name",{value:t,configurable:!0});export function groundAcceleration(n,t,a,h=!1){const z=Math.hypot(n.x,n.z),o=t.x*t.x+t.z*t.z<.01,x=n.x*t.x+n.z*t.z<0;return o||x||z>a+1?240:h?180:18}u(groundAcceleration,"groundAcceleration");export function accelerateVelocity(n,t,a,h,z,o){const x=Math.max(0,Math.min(.1,o)),p=1-Math.exp(-h*x);let c=(t.x*a-n.x)*p,g=(t.y*a-n.y)*p,m=(t.z*a-n.z)*p;const M=Math.hypot(c,g,m),f=Math.max(0,z)*x,r=M>f&&M>0?f/M:1;return n.x+=c*r,n.y+=g*r,n.z+=m*r,n}u(accelerateVelocity,"accelerateVelocity");

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {facadeTextureSize,loadFacadeImage} from '../photo-facades.js';
+import {loadPhysicalMaterials} from '../physical-building-materials.js';
+assert.equal(facadeTextureSize({quality:'hd',coarse:false,memory:8}),512);
+for(const quality of ['mobile','performance','integrated','cpu'])assert.equal(facadeTextureSize({quality,coarse:false,memory:8}),256);
+assert.equal(facadeTextureSize({quality:'balanced',coarse:true,memory:8}),256);
+assert.equal(facadeTextureSize({quality:'balanced',coarse:false,memory:4}),256);
+assert.equal(facadeTextureSize({quality:'balanced',coarse:false,memory:0}),512,'unknown memory alone does not reduce desktop quality');
+globalThis.matchMedia=()=>({matches:true});globalThis.Image=class{set src(value){this.width=1536;this.height=1024;queueMicrotask(()=>this.onload());}};
+globalThis.document={createElement(){const canvas={width:0,height:0};canvas.getContext=()=>({drawImage(){},getImageData(){return {data:new Uint8ClampedArray(canvas.width*canvas.height*4)};},putImageData(){}});return canvas;}};
+const [walls,facade]=await Promise.all([loadPhysicalMaterials(),loadFacadeImage('budget-test.jpg')]);
+assert.equal(walls.length,6);for(const map of walls)assert.equal(map.image.width,256);
+assert.equal(facade.image.width,256);assert.equal(facade.image.height,256);
+assert.equal(walls[4].channel,1,'roof coordinates remain intact');assert.equal(walls[0].colorSpace,'srgb');assert.equal(walls[4].colorSpace,'');
+console.log('PASS selected device quality governs physical and photographic surface crops; constrained crops use one quarter the desktop texels');

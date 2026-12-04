@@ -1,19 +1,27 @@
 import * as THREE from './three.module.js';
-let pending;
-export function loadGeneratedMaterials(){
- return pending ||= Promise.all(['casino','residential','apartment','asphalt','roof','entrance','sidewalk'].map(async name=>{
+const textureLoads=new Map(),defaultTextures=['casino','residential','asphalt','roof','entrance','sidewalk','bloodbay','obsidian','scarletspire','ashenkeep'];
+const textureFiles={bloodbay:'./facades/landmark-blood-bay-red.webp',obsidian:'./facades/landmark-obsidian-pyramid.webp',scarletspire:'./facades/landmark-scarlet-spire.webp',ashenkeep:'./facades/landmark-ashen-keep.webp'};
+function loadTexture(name){
+ if(!textureLoads.has(name))textureLoads.set(name,(async()=>{
   try {
-   const image=await new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>reject(Error('Texture timeout')),8000);im.onload=()=>{clearTimeout(timer);resolve(im);};im.onerror=()=>{clearTimeout(timer);reject(Error('Texture unavailable'));};im.src=`./facades/generated-v2/${name}.webp`;});
-   const map=new THREE.Texture(image);map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=2;map.needsUpdate=true;return [name,map];
-  }catch{return [name,null];}
- })).then(Object.fromEntries);
+   const image=await new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>reject(Error('Texture timeout')),8000);im.onload=()=>{clearTimeout(timer);resolve(im);};im.onerror=()=>{clearTimeout(timer);reject(Error('Texture unavailable'));};im.src=textureFiles[name]||`./facades/generated-v2/${name}.webp`;});
+   const map=new THREE.Texture(image);map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=2;map.needsUpdate=true;return map;
+  }catch{return null;}
+ })());
+ return textureLoads.get(name);
 }
-export function generatedBuildingKind(identity,height){
+export function loadGeneratedMaterials(names=defaultTextures){
+ return Promise.all(names.map(async name=>[name,await loadTexture(name)])).then(Object.fromEntries);
+}
+export function generatedBuildingKind(identity,height,shape={}){
  const name=identity?.name||'';
- if(identity?.type==='casino'||/Bellagio|Caesars|Venetian|Palazzo|Paris|MGM|New York|Excalibur|Luxor|Mandalay|Wynn|Encore|Flamingo|Cosmopolitan|Resorts World|Circus Circus|Treasure Island|STRAT|Palms|Holy Crown|Kingdom/i.test(name))return 'casino';
- // Keep known commercial landmarks and taller buildings on their existing skins.
- if(!name&&height>0&&height<=8)return 'residential';
- if(!name&&height>8&&height<=28)return 'apartment';
+ // Preserve distinct real-property facade assignments. The casino repeat skin
+ // is reserved for the game's fictional Holy Crown/Kingdom structures.
+ if(/Holy Crown|Kingdom/i.test(name))return 'casino';
+ // Keep low-rise residential roofs on their existing authored texture.
+ const residential=/residential|single.family|townhome|apartment/i.test(identity?.category||'');
+ const area=(shape.width||0)*(shape.depth||0),span=Math.max(shape.width||0,shape.depth||0);
+ if((residential||!name)&&height>0&&height<=8&&(!area||(area>=35&&area<=700&&span<=45)))return 'residential';
  return null;
 }
 // Ground-floor doorway overlay follows wall UVs, leaving upper floors intact.

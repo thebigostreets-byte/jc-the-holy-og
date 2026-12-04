@@ -1,0 +1,234 @@
+{
+  "mission_id": "JC-AAA-20261008",
+  "authoritative_project": "appgprj_6a8a9fc9aca081918d4dd6b12bf40002",
+  "dialogue_project": "appgprj_6ab75d1edc048191af0b769359fe0944",
+  "baseline_revision": "b6d21aa662c3a3c5650266d0cff53cc65f2e00c8",
+  "deployment": "unchanged; local Guardian staging only",
+  "baseline": {
+    "build": "npm run build: passed",
+    "regressions": "node --test tests/*.mjs: 81 passed, 0 failed",
+    "worker": "node scripts/validate-worker.mjs: passed",
+    "browser": "BLOCKED: required control-browser skill unavailable",
+    "mobile": "BLOCKED: no actual mobile device measurements",
+    "github_parity": "not established; do not substitute GitHub source"
+  },
+  "systems": {
+    "startup": [
+      "map-startup.js",
+      "device-loader.js",
+      "game-renderer.js"
+    ],
+    "world": [
+      "map-engine-mobile.js",
+      "city-streaming.js",
+      "predictive-streaming.js"
+    ],
+    "characters": [
+      "jc-map-game.js",
+      "jc-character3d.js",
+      "jc-flight-state.js"
+    ],
+    "graphics": [
+      "physical-building-materials.js",
+      "cinematic-look.js",
+      "photo-facades.js"
+    ],
+    "city": [
+      "city-traffic.js",
+      "jc-npcs.js",
+      "emergency-director.js"
+    ],
+    "missions": [
+      "city-missions.js",
+      "sin-city-balance.js"
+    ],
+    "dialogue": [
+      "npc-dialogue.js",
+      "npc-conversation.js",
+      "worker/index.js",
+      "worker/npc-router.js"
+    ],
+    "mobile": [
+      "hd-quality.js",
+      "image-cutout-engine.js",
+      "npc-simulation-lod.js"
+    ]
+  },
+  "pr_review": {
+    "19": {
+      "merged": false,
+      "ci": "failed: four suites missing three.module.js; worker 503/200 mismatch; deep build skipped"
+    },
+    "20": {
+      "merged": false,
+      "ci": "Guardian-only passed",
+      "limitations": "sync only; no production wiring, memory/context recovery or rollback"
+    }
+  },
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "requirement_ids": [
+        "REQ-001"
+      ],
+      "priority": "P0",
+      "dependencies": [],
+      "owner": "orchestrator",
+      "target_branch": "local staging; no release push",
+      "files": [
+        "map-startup.js",
+        "map-engine-mobile.js"
+      ],
+      "status": "COMPLETED",
+      "acceptance": "Authoritative checkout and baseline build/Node tests; browser/device baseline still required",
+      "test_evidence": [
+        "baseline build passed",
+        "81 Node tests passed",
+        "worker validation passed"
+      ],
+      "blockers": [],
+      "commit": null,
+      "rollback": "revert staging commit"
+    },
+    {
+      "id": "TASK-002",
+      "requirement_ids": [
+        "REQ-002"
+      ],
+      "priority": "P0",
+      "dependencies": [
+        "TASK-001"
+      ],
+      "owner": "orchestrator",
+      "target_branch": "local staging; no release push",
+      "files": [
+        "jc-guardian.js",
+        "jc-map-game.js"
+      ],
+      "status": "COMPLETED",
+      "acceptance": "Fault injection, independent review, rendered verification before enabling",
+      "test_evidence": [
+        "Guardian fault tests passed",
+        "7 targeted tests passed",
+        "independent code/fault review passed for staging"
+      ],
+      "blockers": [
+        "Browser gameplay verification",
+        "Actual mobile performance",
+        "Partial-state recovery design"
+      ],
+      "commit": null,
+      "rollback": "revert staging commit"
+    },
+    {
+      "id": "TASK-003",
+      "requirement_ids": [
+        "REQ-003"
+      ],
+      "priority": "P1",
+      "dependencies": [
+        "TASK-002"
+      ],
+      "owner": "orchestrator",
+      "target_branch": "local staging; no release push",
+      "files": [
+        "building-skin-library.js"
+      ],
+      "status": "BLOCKED",
+      "acceptance": "Close/distant Strip day/night browser evidence",
+      "test_evidence": [],
+      "blockers": [],
+      "commit": null,
+      "rollback": "revert staging commit"
+    },
+    {
+      "id": "TASK-004",
+      "requirement_ids": [
+        "REQ-004"
+      ],
+      "priority": "P1",
+      "dependencies": [
+        "TASK-003"
+      ],
+      "owner": "orchestrator",
+      "target_branch": "local staging; no release push",
+      "files": [
+        "city-missions.js",
+        "city-traffic.js"
+      ],
+      "status": "BLOCKED",
+      "acceptance": "Actual JC/Satan missions and city responses",
+      "test_evidence": [],
+      "blockers": [],
+      "commit": null,
+      "rollback": "revert staging commit"
+    },
+    {
+      "id": "TASK-005",
+      "requirement_ids": [
+        "REQ-005"
+      ],
+      "priority": "P1",
+      "dependencies": [
+        "TASK-004"
+      ],
+      "owner": "orchestrator",
+      "target_branch": "local staging; no release push",
+      "files": [
+        "hd-quality.js"
+      ],
+      "status": "BLOCKED",
+      "acceptance": "Actual device sustained 30 FPS and memory measurements",
+      "test_evidence": [],
+      "blockers": [],
+      "commit": null,
+      "rollback": "revert staging commit"
+    },
+    {
+      "id": "TASK-006",
+      "requirement_ids": [
+        "REQ-006"
+      ],
+      "priority": "P0",
+      "dependencies": [
+        "TASK-005"
+      ],
+      "owner": "orchestrator",
+      "target_branch": "local staging; no release push",
+      "files": [],
+      "status": "BLOCKED",
+      "acceptance": "Independent regression/adversarial review and verified deployment",
+      "test_evidence": [],
+      "blockers": [],
+      "commit": null,
+      "rollback": "revert staging commit"
+    }
+  ],
+  "release_gates": {
+    "1": "PARTIAL: source/build/test baseline established; browser/device/parity pending",
+    "2": "UNVERIFIED rendered startup/movement",
+    "3": "UNVERIFIED Strip visuals",
+    "4": "UNVERIFIED playable missions",
+    "5": "UNVERIFIED runtime interactions",
+    "6": "BLOCKED actual device measurement",
+    "7": "PARTIAL Node regression only",
+    "8": "BLOCKED preceding gates"
+  },
+  "rollback": "Revert the Guardian staging commit; guardian defaults disabled and production unchanged.",
+  "guardian_staging": {
+    "default_enabled": false,
+    "activation": "guardian=1 query flag",
+    "scope": [
+      "npc synchronous update",
+      "rival synchronous update"
+    ],
+    "fault_tests": "passed",
+    "independent_review": "safe staged; not release-ready",
+    "limitations": [
+      "No rollback for partial mutation",
+      "No gameplay frame/position wiring",
+      "No rendered or mobile validation"
+    ],
+    "targeted_regressions": "7 passed, 0 failed after rebuilding dist"
+  }
+}
