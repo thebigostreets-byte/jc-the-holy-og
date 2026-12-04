@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {gunzipSync} from 'node:zlib';
+import {deriveStripRoadData} from '../strip-road-layout.js';
+const root=new URL('../',import.meta.url),dir=new URL('data/roads/',root),rows=[];
+for(const filename of fs.readdirSync(dir).filter(n=>n.endsWith('.json.gz')).sort())rows.push([filename.replace('.json.gz',''),JSON.parse(gunzipSync(fs.readFileSync(new URL(filename,dir))))]);
+const data=deriveStripRoadData(rows),provenance=JSON.parse(fs.readFileSync(new URL('data/road-network.json',root),'utf8'));
+data.source={url:provenance.source,retrieved:provenance.retrieved,derivedFrom:'data/roads/*.json.gz'};
+const output=new URL('data/strip-boulevard-roads-v1.json',root);fs.writeFileSync(output,JSON.stringify(data)+'\n');
+console.log(JSON.stringify({tiles:data.tiles.length,records:data.records,chains:data.chains,lengthMetres:data.lengthMetres,bytes:fs.statSync(output).size,output:path.resolve(output.pathname.replace(/^\//,''))}));

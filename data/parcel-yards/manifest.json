@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "source": "Clark County AssessorMapv2 parcel outlines; NGA 2014 building roofs; mapped county road centerlines",
+  "url": "https://maps.clarkcountynv.gov/arcgis/rest/services/GISMO/AssessorMapv2/MapServer/1",
+  "tiles": [
+    "C01_R15",
+    "C09_R14",
+    "C15_R24",
+    "C16_R14",
+    "C16_R15",
+    "C17_R14",
+    "C17_R15",
+    "C18_R03",
+    "C18_R04",
+    "C19_R03",
+    "C19_R04",
+    "C21_R20",
+    "C25_R05"
+  ],
+  "parcels": 5689,
+  "parcelsByTile": {
+    "C01_R15": 373,
+    "C09_R14": 510,
+    "C15_R24": 744,
+    "C16_R14": 1,
+    "C16_R15": 1,
+    "C17_R14": 20,
+    "C17_R15": 108,
+    "C18_R03": 674,
+    "C18_R04": 1384,
+    "C19_R03": 919,
+    "C19_R04": 381,
+    "C21_R20": 54,
+    "C25_R05": 520
+  },
+  "yardPolygons": 11542,
+  "representation": "Real parcel boundaries and source roof footprints; explicit commercial and non-ground parcel classes excluded. Front/back assignment follows nearest mapped road, not a surveyed entrance; generic parcel classes do not establish residential use."
+}

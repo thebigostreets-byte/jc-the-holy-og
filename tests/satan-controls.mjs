@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {gestureAbility} from '../jc-gesture-input.js';
+import {createCharacter3D} from '../jc-character3d.js';
+import {getVolumeAtlas} from '../volume-surfaces.js';
+import {DARK_ABILITIES} from '../combat-abilities.js';
+import {setTextIfChanged} from '../frame-work.js';
+
+const source=readFileSync('jc-map-game.js','utf8'),storage=new Map();
+const context=vm.createContext({DARK_ABILITIES,devilMode:false,localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)}});
+const catalog=source.slice(source.indexOf('const abilities = ['),source.indexOf('const signatureAbilityIds'));
+const evil=source.slice(source.indexOf('const evilMiracles='),source.indexOf('\nconst miraclePresets='));
+const presets=source.slice(source.indexOf('function activeMiracles(){'),source.indexOf('function refreshPresetLabels(){'));
+vm.runInContext(catalog+evil+'\nconst miraclePresets=[];let assigningPreset=-1;\n'+presets,context);
+const jcIds=new Set(vm.runInContext('abilities.map(a=>a.id)',context)),darkIds=new Set(vm.runInContext('evilMiracles.map(a=>a.id)',context));
+for(const faction of ['jc','satan'])for(const fingers of [1,2])for(const style of ['swipe','flick','arc','circle'])for(const direction of ['up','up-right','right','down-right','down','down-left','left','up-left']){
+  const selected=faction==='satan'?'soul-corruption':'heal';
+  const id=gestureAbility({type:'swipe',fingers,style,direction},selected,{faction});
+  assert.ok((faction==='satan'?darkIds:jcIds).has(id),`${faction} ${fingers}-finger ${style} ${direction} maps to a usable power`);
+}
+vm.runInContext('restoreMiraclePresets();saveMiraclePresets()',context);
+assert.deepEqual(JSON.parse(storage.get('jc-miracle-presets')),['light-pulse','flight','teleport','heal']);
+context.devilMode=true;vm.runInContext('restoreMiraclePresets();saveMiraclePresets()',context);
+assert.deepEqual(JSON.parse(storage.get('jc-satan-presets')),['soul-corruption','flight','portal','lightning']);
+vm.runInContext("miraclePresets[0]='vortex';saveMiraclePresets()",context);
+context.devilMode=false;vm.runInContext('restoreMiraclePresets()',context);assert.equal(vm.runInContext('miraclePresets[0]',context),'light-pulse','Satan customization cannot overwrite JC loadout');
+context.devilMode=true;vm.runInContext('restoreMiraclePresets()',context);assert.equal(vm.runInContext('miraclePresets[0]',context),'vortex','Satan customization survives changing sides');
+storage.set('jc-satan-presets','null');vm.runInContext('restoreMiraclePresets()',context);assert.equal(vm.runInContext('miraclePresets[0]',context),'soul-corruption','invalid saved data recovers defaults');
+const progressTitle={textContent:''},progressUnit={textContent:''},score={textContent:''};
+Object.assign(context,{progressTitle,progressUnit,score,setTextIfChanged,cityMissions:{getProgress:()=>({satan:2})},runFinished:false,redeemed:3,souls:Array(8)});
+const progress=source.slice(source.indexOf('function updateFactionProgress(){'),source.indexOf('const graceLabel'));
+vm.runInContext(progress+'updateFactionProgress()',context);
+assert.deepEqual([progressTitle.textContent,score.textContent,progressUnit.textContent],['SATAN · INFERNAL MISSIONS','2','COMPLETED']);
+context.devilMode=false;
+vm.runInContext('updateFactionProgress()',context);
+assert.deepEqual([progressTitle.textContent,score.textContent,progressUnit.textContent],['JC · STRIP RESTORATION','3 / 8','LIGHTS']);
+const atlas=getVolumeAtlas();let textureDisposals=0;atlas.addEventListener('dispose',()=>textureDisposals++);
+const body=createCharacter3D({faction:'satan',player:true}),api=body.userData.character;
+for(const name of ['Satan tailored black hoodie','Satan folded hood','Satan kangaroo pocket','Satan sculpted nose','Satan pointed black goatee','Satan black eyebrow','Satan sneaker sole'])assert.ok(body.getObjectByName(name),`${name} is actual in-game geometry`);
+assert.equal(api.paint.skin.isMeshStandardMaterial,true,'skin reacts to scene lights through its physical material');assert.equal(api.paint.hoodie.isMeshStandardMaterial,true);
+assert.equal(api.paint.hair.color.getHex(),0x08080a,'the goatee and brows stay black');
+let triangles=0;body.traverse(mesh=>{if(mesh.isMesh)triangles+=(mesh.geometry.index?.count||mesh.geometry.getAttribute('position').count)/3;});assert.ok(triangles<25000,'the articulated playable model stays within a bounded geometry budget');
+body.userData.dispose();assert.equal(textureDisposals,0,'switching factions does not dispose the shared crowd/vehicle/weapon surface atlas');
+console.log(`PASS 128 gesture paths per faction, separate persistent JC/Satan presets, detailed playable Satan (${triangles} triangles), physical materials and shared texture lifetime.`);

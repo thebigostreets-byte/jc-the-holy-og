@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import * as THREE from '../three.module.js';
+import {setBlenderSurfaceLighting,blenderFacadeGlow,blenderFacadeTint} from '../blender-realism.js';
+const source=await readFile(new URL('../jc-map-game.js',import.meta.url),'utf8');
+const start=source.indexOf('function applyBuildingTheme('),end=source.indexOf('\nfunction ',start+1);
+const mask=new THREE.Texture(),edits=new Map(),ctx=vm.createContext({setBlenderSurfaceLighting,blenderFacadeGlow,blenderFacadeTint,game:{edits},buildingNightMode:true,buildingHash:()=>20,getFacadeEmissiveMap:()=>mask});
+vm.runInContext(source.slice(start,end),ctx);
+const material=new THREE.MeshStandardMaterial({map:new THREE.Texture()});material.name='resort_walls';material.userData={stripAlwaysLit:true,physicalSurface:'glass'};
+const mesh=new THREE.Mesh(new THREE.BoxGeometry(),material);
+ctx.applyBuildingTheme(mesh,'hotel');assert.equal(material.emissiveMap,mask);assert.equal(material.emissiveIntensity,1.15);
+ctx.buildingNightMode=false;ctx.applyBuildingTheme(mesh,'hotel');assert.equal(material.emissiveIntensity,0,'daylight dims resort windows');
+ctx.buildingNightMode=true;edits.set('hotel',{glow:0});ctx.applyBuildingTheme(mesh,'hotel');assert.equal(material.emissiveIntensity,0,'explicit zero survives night changes');
+edits.set('hotel',{glow:1.7});ctx.applyBuildingTheme(mesh,'hotel');assert.equal(material.emissiveIntensity,1.7,'custom night brightness survives');
+edits.clear();ctx.getFacadeEmissiveMap=()=>null;ctx.applyBuildingTheme(mesh,'hotel');assert.equal(material.emissiveMap,null);assert.equal(material.emissiveIntensity,0,'missing mask never lights the entire photograph');
+material.userData.jcHolyLuxor=true;material.emissiveIntensity=3;ctx.applyBuildingTheme(mesh,'hotel');assert.equal(material.emissiveIntensity,0,'authored Luxor surface stays untouched');
+console.log('PASS: runtime resort day/night, mask-only emission, missing mask, editor override and Luxor preservation.');

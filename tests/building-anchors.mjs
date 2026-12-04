@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import * as THREE from '../three.module.js';
+import {foundationLevel,anchorBuilding,anchorTileBuildings,createBuildingAnchorGuard} from '../building-anchors.js';
+assert.equal(foundationLevel([NaN,undefined],141),141);
+assert.equal(foundationLevel([1000,1001,1002],141),141,'implausible datum jumps preserve the surveyed source');
+assert.equal(foundationLevel([150,149,151,152,148],140),149.975);
+const tile=new THREE.Group();tile.position.set(-2200,7,3100);
+const ob=new THREE.Group();ob.position.set(25,140,40);ob.userData={buildingId:'source-1',collider:{min:[-10,0,-8],max:[10,30,8]}};
+const geometry=new THREE.BoxGeometry(20,30,16);geometry.translate(0,15,0);ob.add(new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({name:'source-1_walls'})));tile.add(ob);
+const collider=structuredClone(ob.userData.collider),source=ob.position.toArray();
+const slope=(x,z)=>150+(x+2175)*.05;
+assert.equal(anchorTileBuildings(tile,slope),1);assert.equal(ob.position.x,source[0]);assert.equal(ob.position.z,source[2]);assert.deepEqual(ob.userData.collider,collider);
+assert(Math.abs(ob.getWorldPosition(new THREE.Vector3()).y-149.975)<.001,'world elevation is converted through the tile parent');
+assert(ob.children.some(mesh=>mesh.userData.staticFoundation),'a slope receives a skirt on the actual footprint edges');
+const anchor=ob.position.toArray();assert.equal(anchorBuilding(ob,slope),false);assert.deepEqual(ob.position.toArray(),anchor,'repeated loading does not accumulate elevation correction');
+const guard=createBuildingAnchorGuard(new Map([['source-1',ob]]));ob.position.x+=20;ob.position.y+=5;ob.rotation.y=1;guard.update(1000);assert.deepEqual(ob.position.toArray(),anchor);assert.equal(ob.rotation.y,0);assert.equal(guard.stats().corrected,1);
+const roof=new THREE.Group();roof.userData={buildingId:'decoration'};tile.add(roof);assert.equal(anchorBuilding(roof,slope),false,'a roof or decoration is not grounded independently');
+console.log('PASS terrain seating, sloped foundations, stable GIS X/Z and collider, repeat load, transform drift and decoration exclusion');

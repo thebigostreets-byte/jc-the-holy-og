@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {brotliDecompressSync} from 'node:zlib';
+import * as THREE from '../three.module.js';
+import {createFullWorldGeometry} from '../full-world-geometry.js';
+const manifest=JSON.parse(readFileSync(new URL('../city-manifest.json',import.meta.url),'utf8')).manifest;
+const sections=['C00_R00','C00_R01'].map(id=>manifest.sections.find(section=>section.id===id));
+const progress=[];let interrupted=true;
+const game={scene:new THREE.Scene(),origin:manifest.boundsEPSG32611.slice(0,2),cityBounds:manifest.boundsEPSG32611,loaded:new Map()};
+const layer=createFullWorldGeometry(game,{WorkerClass:null,concurrency:1,yieldTask:async()=>{},loadTexture:async()=>new THREE.Texture(),loadBytes:async uri=>{
+ if(interrupted&&uri===sections[1].uri)throw Error('Interrupted transfer');
+ return brotliDecompressSync(readFileSync(new URL('../'+uri+'.br',import.meta.url)));
+},onProgress:value=>progress.push({...value,attached:layer.root.children.length})});
+await assert.rejects(layer.load(sections),/Interrupted transfer/);
+assert.equal(progress[0].completed,0,'first heartbeat gives the watchdog a real start timestamp without inventing a loaded tile');
+assert.equal(layer.tiles.size,1);assert.ok(Number.isFinite(progress[0].lastProgressAt));
+interrupted=false;const retryStart=progress.length;
+await layer.load(sections);
+assert.equal(progress[retryStart].completed,1,'retry heartbeat reports the physically retained section');
+for(const value of progress)assert.equal(value.completed,value.attached,'every heartbeat reports attached scene geometry');
+assert.equal(progress.at(-1).completed,2);layer.dispose();
+console.log('PASS world loading watchdog progress: real initial zero, retained retry count, finite work timestamps and actual attachments on two shipped city sections.');

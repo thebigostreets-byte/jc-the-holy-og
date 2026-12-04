@@ -1,0 +1,12 @@
+node_modules/
+release/
+.sites-runtime/
+*.tar
+*.tar.gz
+.jc-site-*.tar.gz.*
+
+__pycache__/
+
+qa-release/
+vegas-authentic-plan.json
+release-server.cjs

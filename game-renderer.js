@@ -1,14 +1,26 @@
+import {createCPURenderer} from './cpu-renderer.js?v=484-player-streets';
 // Select a working graphics API before booting the shared JC scene.
 // A canvas cannot switch API after a context has been created, so if Three.js
 // cannot initialize an acquired WebGL 2 context, retry WebGL 1 on a new canvas.
-export function createCompatibleRenderer(THREE, initialCanvas, attributes) {
+export function graphicsContextAttributes(mobile=false){
+  return {alpha:false,antialias:!mobile,depth:true,stencil:false,preserveDrawingBuffer:false,
+    powerPreference:mobile?'low-power':'high-performance',failIfMajorPerformanceCaveat:false};
+}
+
+export function createCompatibleRenderer(THREE, initialCanvas, attributes, options={}) {
+  if(options.quality==='cpu')return {canvas:initialCanvas,renderer:createCPURenderer(THREE,initialCanvas,{maxDistance:45000})};
   const failures = [];
   let canvas = initialCanvas;
+  const profiles = [
+    attributes,
+    { alpha: false, antialias: false, depth: true, stencil: false, preserveDrawingBuffer: false },
+    {},
+  ];
 
-  function attempt(type) {
+  function attempt(type, options) {
     let context;
     try {
-      context = canvas.getContext(type, attributes);
+      context = canvas.getContext(type, options);
     } catch (error) {
       failures.push(`${type}: ${error?.message || 'context request failed'}`);
       return { contextAcquired: true, renderer: null };
@@ -34,16 +46,20 @@ export function createCompatibleRenderer(THREE, initialCanvas, attributes) {
     canvas = replacement;
   }
 
-  let result = attempt('webgl2');
-  if (result.renderer) return { canvas, renderer: result.renderer };
-  if (result.contextAcquired) freshCanvas();
+  for (const type of ['webgl2', 'webgl', 'experimental-webgl']) {
+    for (const options of profiles) {
+      const result = attempt(type, options);
+      if (result.renderer) return { canvas, renderer: result.renderer };
+      // A canvas that acquired a context cannot be initialized again with a
+      // different profile or API. Replace it before each subsequent attempt.
+      if (result.contextAcquired) freshCanvas();
+    }
+  }
 
-  result = attempt('webgl');
-  if (result.renderer) return { canvas, renderer: result.renderer };
-  if (result.contextAcquired) freshCanvas();
-
-  result = attempt('experimental-webgl');
-  if (result.renderer) return { canvas, renderer: result.renderer };
-
-  throw new Error(`Could not start WebGL 2 or WebGL 1. ${failures.join(' | ')}`);
+  if(options.requireGPU)throw new Error(`GPU rendering is required, but WebGL could not start: ${failures.join('; ')}`);
+  // Failed GPU contexts cannot be reused as 2D canvases. The CPU backend runs
+  // this same scene/camera/gameplay on a clean canvas instead of a replacement game.
+  freshCanvas();
+  try{return {canvas,renderer:createCPURenderer(THREE,canvas,{maxDistance:45000}),failures};}
+  catch(error){throw new Error(`WebGL context unavailable: the browser refused WebGL 2 and WebGL 1; CPU canvas was also refused (${error?.message||error}).`);}
 }

@@ -1,0 +1,16 @@
+﻿import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../jc-map-game.js',import.meta.url),'utf8');
+const start=source.indexOf('  const buildingRadii=');
+const end=source.indexOf("  if(id==='rebuild'",start);
+assert(start>=0&&end>start);
+const run=vm.runInNewContext(`(id,cityMissions,nearbyBuildings,feedback)=>{const COMBAT_EFFECTS={},npcSystem=null,player={position:{}},lockedEnemy=null,rivalAgent=null,combatTargets=()=>[];${source.slice(start,end)} return 'allowed';}`);
+const empty=()=>[],messages=[];const feedback=x=>messages.push(x);
+const mission={getTargetForPower:id=>id==='bless'?{}:null};
+assert.equal(run('bless',mission,empty,feedback),'allowed','marked resident does not require a building');
+assert.equal(run('bless',{getTargetForPower:()=>null},empty,feedback),undefined,'ordinary building blessing still checks range');
+assert.equal(messages.at(-1),'No building in range');
+assert.equal(run('crumble',{getTargetForPower:()=>({})},empty,feedback),undefined,'building destruction still needs a building');
+assert.equal(run('bless',mission,()=>[{}],feedback),'allowed');
+console.log('PASS resident blessing bypasses only the irrelevant building check');

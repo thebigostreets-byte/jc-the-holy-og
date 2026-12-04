@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {shouldUpdateNpc,npcStepSeconds} from '../npc-simulation.js';
+const far={position:{x:400,z:0}};
+assert.equal(shouldUpdateNpc(far,100,400*400),true);
+assert.equal(shouldUpdateNpc(far,180,400*400),false,'far actors skip background ticks');
+assert.equal(shouldUpdateNpc(far,520,400*400),true,'far actors continue at a coarse cadence');
+far.event={};far.emotionUntil=1000;
+assert.equal(shouldUpdateNpc(far,540,400*400),true,'active scenes bypass background throttling');
+const responder={emergencyRole:'FIRE RESPONSE',task:{kind:'emergency-response'}};
+assert.equal(shouldUpdateNpc(responder,550,400*400),true,'assigned emergency responders remain physically simulated outside the near-player radius');
+const near={};assert.equal(shouldUpdateNpc(near,100,40*40),true);assert.equal(shouldUpdateNpc(near,180,40*40),true);
+const mid={};assert.equal(shouldUpdateNpc(mid,100,100*100),true);assert.equal(shouldUpdateNpc(mid,180,100*100),false,'midrange actors use a slower cadence');
+const farMobile={};farMobile.event={};farMobile.emotionUntil=1000;assert.equal(shouldUpdateNpc(farMobile,181,500*500),true,'urgent behavior always runs regardless of distance');
+assert.equal(npcStepSeconds({lastSimulationAt:100},600),.5,'large background gaps cannot cause a teleporting movement step');
+console.log('PASS: nearby and active NPCs remain responsive while far crowds use cheaper background ticks');

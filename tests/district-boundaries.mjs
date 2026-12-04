@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createDistrictLookup,pointInRing} from '../district-boundaries.js';
+const data=JSON.parse(readFileSync('data/district-boundaries.json','utf8')),lookup=createDistrictLookup(data);
+assert.equal(data.source,'Clark County GISMO community boundaries');assert.equal(data.districts.length,14);
+for(const district of data.districts)assert.equal(lookup.at(...district.center)?.name,district.name,`visit point must be inside ${district.name}`);
+for(const [x,z,name]of [[-2345.48,3085.03,'Paradise'],[636.48,-3430.21,'City of Las Vegas'],[-16505.14,-378.07,'Summerlin South'],[-9114.26,3719.86,'Spring Valley'],[15038.79,11553.78,'City of Henderson']])assert.equal(lookup.at(x,z)?.name,name,'known Las Vegas destination must resolve to its county community');
+const square=[[0,0],[10,0],[10,10],[0,10],[0,0]],hole=[[3,3],[7,3],[7,7],[3,7],[3,3]];
+assert(pointInRing(5,0,square));assert(!pointInRing(-.01,5,square));
+const synthetic=createDistrictLookup({schema:1,districts:[{name:'District',parts:[{outer:square,holes:[hole],bounds:[0,0,10,10]}]}]});
+assert.equal(synthetic.at(1,1)?.name,'District');assert.equal(synthetic.at(5,5),null);assert.equal(synthetic.at(20,5),null);assert.equal(synthetic.at(NaN,5),null);
+const destinations=JSON.parse(readFileSync('data/district-destinations.json','utf8'));assert(destinations.length>90);assert.equal(new Set(destinations.map(d=>d.id)).size,destinations.length);
+console.log(`Verified 14 county district visit points, boundary edges, holes, outside points, and ${destinations.length} distinct navigation destinations.`);

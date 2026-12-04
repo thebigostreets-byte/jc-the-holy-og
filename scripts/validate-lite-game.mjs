@@ -31,7 +31,7 @@ const context = {
   advanceGait,loadRearWalk:()=>{},loadPoseSheet:()=>{},FLIGHT_CELLS:[],
   createNpcConversation(options) {conversation = {isOpen: false,open() {this.isOpen = true;options.onOpen();},close() {this.isOpen = false;options.onClose();}};return conversation;},
 };
-const source = (await readFile('play-lite.js','utf8')).replace(/^import .*;\n/gm,'');
+const source = (await readFile('play-lite.js','utf8')).replace(/^import .*;\r?\n/gm,'');
 vm.runInNewContext(source,context,{filename:'play-lite.js'});
 const game = context.window.JC_LITE;
 function tick() {now += 1000 / 60;const callback = frames.shift();assert.ok(callback,'game must continue scheduling frames');callback(now);}

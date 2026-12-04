@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import * as T from '../three.module.js';
+import {createNeonLighting} from '../neon-lighting.js';
+import {buildVegasResort,installVegasResort,setVegasResortNightMode} from '../vegas-resort-architecture.js';
+import {VEGAS_RESORT_PROFILES} from '../vegas-resort-profiles.js';
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(),id=Object.keys(VEGAS_RESORT_PROFILES).find(id=>VEGAS_RESORT_PROFILES[id].kind==='lake-palace'),profile=VEGAS_RESORT_PROFILES[id];
+const model=buildVegasResort(profile,{width:100,depth:80},{},{signs:false});model.position.set(200,120,300);model.rotation.y=.4;model.userData.buildingId=id;scene.add(model);scene.updateMatrixWorld(true);
+const source=model.userData.neonEmitters[0],point=new T.Vector3(...source.position).applyMatrix4(model.matrixWorld);camera.position.copy(point).add(new T.Vector3(0,1,3));
+const game={scene,camera,renderer:{},chunks:new Map(),edits:new Map()},fx=createNeonLighting(game,{count:2});fx.update(0);
+const lights=scene.children.filter(o=>o.isPointLight);assert.equal(lights.length,2);assert.equal(fx.stats().active,2);assert(lights.every(l=>l.intensity>0&&l.decay===2&&!l.castShadow));assert(lights.some(l=>l.position.distanceTo(point)<1e-6),'actual doorway position follows model rotation and translation');assert(lights.every(l=>l.color.equals(source.material.emissive)));
+setVegasResortNightMode(model,false);fx.update(100);assert.equal(fx.stats().active,0);assert(lights.every(l=>l.intensity===0),'daytime tubing cannot illuminate the street');
+setVegasResortNightMode(model,true);fx.update(200);assert.equal(fx.stats().active,2);model.visible=false;fx.update(300);assert.equal(fx.stats().active,0);model.visible=true;
+game.chunks.set(id,[]);fx.update(400);assert.equal(fx.stats().active,0,'destroyed resorts stop emitting');game.chunks.clear();
+camera.position.set(10000,0,0);fx.update(500);assert.equal(fx.stats().active,0,'distant lights are disabled');assert.equal(lights.length,2,'fixed pool does not grow');fx.dispose();assert(!scene.children.some(o=>o.isPointLight));
+const building=new T.Group();building.userData={buildingId:id,heightMetres:50,collider:{min:[100,120,200],max:[200,170,280]}};assert(installVegasResort(building,{}));assert.equal(building.userData.neonEmitters.length,2);assert(building.userData.neonEmitters.every(s=>s.position[1]>120&&s.material.userData.vegasNeon),'streamed geometry retains transformed light sources and actual neon material');
+assert.equal(createNeonLighting({...game,renderer:{isCPURenderer:true}}).stats().enabled,false);
+console.log('PASS actual neon fitting positions, inverse-square light pool, day/night, hidden/destroyed/distant shutdown, streamed architecture, disposal and CPU fallback');

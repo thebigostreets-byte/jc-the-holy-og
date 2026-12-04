@@ -1,59 +1,6 @@
-import * as THREE from './three.module.js';
-import {createAtlasBursts} from './jc-runtime-sprites.js';
-
-// All transient miracles share the game's clock and a fixed draw-call budget.
-export function createMiracleEffects(scene, mobile=false, clock=()=>performance.now()) {
-  const ringGeometry=new THREE.RingGeometry(.65,1,32);
-  const beamGeometry=new THREE.CylinderGeometry(1,1,1,8);
-  const rings=[],beams=[],sprites=[];
-  const maxRings=mobile?18:32,maxBeams=mobile?8:12,maxSprites=mobile?6:10;
-  const up=new THREE.Vector3(0,1,0),direction=new THREE.Vector3();
-  let rain=null,lastRain=0;
-  const atlasBursts=createAtlasBursts(scene,clock,mobile);
-  function pool(list,limit,geometry) {
-    let slot=list.find(s=>!s.active);
-    if(!slot&&list.length<limit){
-      const material=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
-      const mesh=new THREE.Mesh(geometry,material);mesh.visible=false;scene.add(mesh);
-      slot={mesh,active:false,start:0};list.push(slot);
-    }
-    if(!slot)slot=list.reduce((a,b)=>a.start<b.start?a:b);
-    slot.active=true;slot.mesh.visible=true;slot.start=clock();return slot;
-  }
-  function ring(position,color=0xffe090,radius=20) {
-    const slot=pool(rings,maxRings,ringGeometry);
-    slot.radius=radius;slot.duration=620;slot.mesh.position.copy(position);slot.mesh.position.y+=.12;
-    slot.mesh.rotation.x=-Math.PI/2;slot.mesh.scale.setScalar(1);slot.mesh.material.color.set(color);slot.mesh.material.opacity=.9;
-  }
-  function beam(from,to,color=0xffe4a4) {
-    const length=from.distanceTo(to);if(length<.01)return;
-    const slot=pool(beams,maxBeams,beamGeometry);slot.duration=360;
-    slot.mesh.position.copy(from).add(to).multiplyScalar(.5);
-    slot.mesh.quaternion.setFromUnitVectors(up,direction.copy(to).sub(from).normalize());
-    slot.mesh.scale.set(.23,length,.23);slot.mesh.material.color.set(color);slot.mesh.material.opacity=.9;
-  }
-  function removeSprite(slot){scene.remove(slot.mesh);slot.mesh.material.dispose();slot.cleanup?.();}
-  function sprite(mesh,cleanup) {
-    if(sprites.length>=maxSprites)removeSprite(sprites.shift());
-    const slot={mesh,cleanup,start:clock(),y:mesh.position.y};sprites.push(slot);scene.add(mesh);
-  }
-  function rainAt(position) {
-    if(!rain){
-      const count=mobile?64:96,geometry=new THREE.BoxGeometry(.035,1.6,.035);
-      const material=new THREE.MeshBasicMaterial({color:0x90c6ed,transparent:true,opacity:.7,depthWrite:false});
-      const mesh=new THREE.InstancedMesh(geometry,material,count);mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(mesh);
-      rain={mesh,offsets:Float32Array.from({length:count*3},(_,i)=>i%3===1?Math.random()*30:(Math.random()-.5)*55),matrix:new THREE.Matrix4(),center:new THREE.Vector3(),until:0};
-    }
-    rain.center.copy(position);rain.until=clock()+3000;lastRain=clock();rain.mesh.visible=true;
-  }
-  function update(now) {
-    atlasBursts.update(now);
-    for(const slot of rings){if(!slot.active)continue;const t=Math.max(0,(now-slot.start)/slot.duration);if(t>=1){slot.active=false;slot.mesh.visible=false;continue;}slot.mesh.scale.setScalar(1+(slot.radius-1)*(1-(1-t)**2));slot.mesh.material.opacity=.9*(1-t);}
-    for(const slot of beams){if(!slot.active)continue;const t=Math.max(0,(now-slot.start)/slot.duration);if(t>=1){slot.active=false;slot.mesh.visible=false;}else slot.mesh.material.opacity=.9*(1-t);}
-    for(let i=sprites.length-1;i>=0;i--){const s=sprites[i],t=Math.max(0,(now-s.start)/1150);if(t>=1){removeSprite(s);sprites.splice(i,1);continue;}s.mesh.position.y=s.y+Math.sin(t*9)*.16;s.mesh.scale.setScalar(3.4+t*2.5);s.mesh.material.opacity=1-t;s.mesh.material.rotation=t;}
-    if(rain){rain.mesh.visible=now<rain.until;if(rain.mesh.visible){const dt=Math.min(.05,Math.max(0,(now-lastRain)/1000));for(let i=0;i<rain.mesh.count;i++){const n=i*3;rain.offsets[n+1]=(rain.offsets[n+1]-38*dt+30)%30;rain.matrix.makeTranslation(rain.center.x+rain.offsets[n],rain.center.y+rain.offsets[n+1],rain.center.z+rain.offsets[n+2]);rain.mesh.setMatrixAt(i,rain.matrix);}rain.mesh.instanceMatrix.needsUpdate=true;}lastRain=now;}
-  }
-  function clear(){for(const slot of [...rings,...beams]){slot.active=false;slot.mesh.visible=false;}while(sprites.length)removeSprite(sprites.pop());if(rain){rain.until=0;rain.mesh.visible=false;}}
-  function dispose(){atlasBursts.dispose();clear();for(const slot of [...rings,...beams]){scene.remove(slot.mesh);slot.mesh.material.dispose();}ringGeometry.dispose();beamGeometry.dispose();if(rain){scene.remove(rain.mesh);rain.mesh.geometry.dispose();rain.mesh.material.dispose();rain.mesh.dispose();}}
-  return {ring,beam,sprite,rainAt,burst:atlasBursts.spawn,update,clear,dispose,atlasStats:atlasBursts.stats,stats:()=>({rings:rings.length,beams:beams.length,sprites:sprites.length,rainDrawCalls:rain?1:0})};
-}
+var R=Object.defineProperty;var c=(l,h)=>R(l,"name",{value:h,configurable:!0});import*as r from"./three.module.js";export function createMiracleEffects(l,h=!1,p=()=>performance.now()){const v=new r.RingGeometry(.65,1,32),x=new r.CylinderGeometry(1,1,1,16,1,!0),u=[],d=[],m=[],E=h?18:32,j=h?8:12,w=h?6:10,U=new r.Vector3(0,1,0),S=new r.Vector3;let s=null,y=0;function M(a,e,i){let t=a.find(n=>!n.active);if(!t&&a.length<e){const n=new r.MeshBasicMaterial({transparent:!0,depthWrite:!1,side:r.DoubleSide,blending:r.AdditiveBlending});n.userData.effectTime={value:0},n.onBeforeCompile=f=>{f.uniforms.jcEffectTime=n.userData.effectTime,f.vertexShader=f.vertexShader.replace("#include <common>",`#include <common>
+varying vec2 jcEffectUv;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+jcEffectUv=uv;`);const A=i===v?"vec2 p=jcEffectUv*2.-1.;float r=length(p);float a=atan(p.y,p.x);float filament=.72+.28*sin(a*53.+sin(a*11.-jcEffectTime*6.)*2.);float energy=smoothstep(.65,.73,r)*(1.-smoothstep(.86,1.,r))*filament;":"float strands=.6+.4*pow(.5+.5*sin(jcEffectUv.x*94.+sin(jcEffectUv.y*31.-jcEffectTime*14.)*2.),3.);float energy=strands*smoothstep(0.,.09,jcEffectUv.y)*(1.-smoothstep(.91,1.,jcEffectUv.y));";f.fragmentShader=f.fragmentShader.replace("#include <common>",`#include <common>
+varying vec2 jcEffectUv;uniform float jcEffectTime;`).replace("#include <color_fragment>",`#include <color_fragment>
+`+A+`
+diffuseColor.a*=energy;diffuseColor.rgb*=1.+energy*.65;`)},n.customProgramCacheKey=()=>i===v?"jc-filament-ring-342":"jc-volume-beam-342";const o=new r.Mesh(i,n);o.visible=!1,l.add(o),t={mesh:o,active:!1,start:0},a.push(t)}return t||(t=a.reduce((n,o)=>n.start<o.start?n:o)),t.active=!0,t.mesh.visible=!0,t.start=p(),t}c(M,"pool");function T(a,e=16769168,i=20){const t=M(u,E,v);t.radius=i,t.duration=620,t.mesh.position.copy(a),t.mesh.position.y+=.12,t.mesh.rotation.x=-Math.PI/2,t.mesh.scale.setScalar(1),t.mesh.material.color.set(e),t.mesh.material.opacity=.9}c(T,"ring");function C(a,e,i=16770212,t={}){const n=a.distanceTo(e);if(n<.01)return;const o=M(d,j,x);o.duration=Math.max(80,Math.min(600,t.duration||360)),o.mesh.position.copy(a).add(e).multiplyScalar(.5),o.mesh.quaternion.setFromUnitVectors(U,S.copy(e).sub(a).normalize());const f=Math.max(.05,Math.min(2,t.width||.23));o.mesh.scale.set(f,n,f),o.mesh.material.color.set(i),o.mesh.material.opacity=.9}c(C,"beam");function g(a){l.remove(a.mesh),a.mesh.material.dispose(),a.cleanup?.()}c(g,"removeSprite");function D(a,e){m.length>=w&&g(m.shift());const i={mesh:a,cleanup:e,start:p(),y:a.position.y};m.push(i),l.add(a)}c(D,"sprite");function B(a){if(!s){const e=h?64:96,i=new r.BoxGeometry(.035,1.6,.035),t=new r.MeshBasicMaterial({color:9488109,transparent:!0,opacity:.7,depthWrite:!1}),n=new r.InstancedMesh(i,t,e);n.frustumCulled=!1,n.instanceMatrix.setUsage(r.DynamicDrawUsage),l.add(n),s={mesh:n,offsets:Float32Array.from({length:e*3},(o,f)=>f%3===1?Math.random()*30:(Math.random()-.5)*55),matrix:new r.Matrix4,center:new r.Vector3,until:0}}s.center.copy(a),s.until=p()+3e3,y=p(),s.mesh.visible=!0}c(B,"rainAt");function G(a){for(const e of[...u,...d])e.mesh.material.userData.effectTime.value=a/1e3;for(const e of u){if(!e.active)continue;const i=Math.max(0,(a-e.start)/e.duration);if(i>=1){e.active=!1,e.mesh.visible=!1;continue}e.mesh.scale.setScalar(1+(e.radius-1)*(1-(1-i)**2)),e.mesh.material.opacity=.9*(1-i)}for(const e of d){if(!e.active)continue;const i=Math.max(0,(a-e.start)/e.duration);i>=1?(e.active=!1,e.mesh.visible=!1):e.mesh.material.opacity=.9*(1-i)}for(let e=m.length-1;e>=0;e--){const i=m[e],t=Math.max(0,(a-i.start)/1150);if(t>=1){g(i),m.splice(e,1);continue}i.mesh.position.y=i.y+Math.sin(t*9)*.16,i.mesh.scale.setScalar(3.4+t*2.5),i.mesh.material.opacity=1-t,i.mesh.material.rotation=t}if(s){if(s.mesh.visible=a<s.until,s.mesh.visible){const e=Math.min(.05,Math.max(0,(a-y)/1e3));for(let i=0;i<s.mesh.count;i++){const t=i*3;s.offsets[t+1]=(s.offsets[t+1]-38*e+30)%30,s.matrix.makeTranslation(s.center.x+s.offsets[t],s.center.y+s.offsets[t+1],s.center.z+s.offsets[t+2]),s.mesh.setMatrixAt(i,s.matrix)}s.mesh.instanceMatrix.needsUpdate=!0}y=a}}c(G,"update");function b(){for(const a of[...u,...d])a.active=!1,a.mesh.visible=!1;for(;m.length;)g(m.pop());s&&(s.until=0,s.mesh.visible=!1)}c(b,"clear");function _(){b();for(const a of[...u,...d])l.remove(a.mesh),a.mesh.material.dispose();v.dispose(),x.dispose(),s&&(l.remove(s.mesh),s.mesh.geometry.dispose(),s.mesh.material.dispose(),s.mesh.dispose())}return c(_,"dispose"),{ring:T,beam:C,sprite:D,rainAt:B,update:G,clear:b,dispose:_,stats:c(()=>({rings:u.length,beams:d.length,sprites:m.length,rainDrawCalls:s?1:0}),"stats")}}c(createMiracleEffects,"createMiracleEffects");

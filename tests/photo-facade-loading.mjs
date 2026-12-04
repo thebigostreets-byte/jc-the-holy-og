@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {loadPhotoFacades,loadMobileFacades,getFacadeEmissiveMap} from '../photo-facades.js';
+const draws=[];
+globalThis.matchMedia=()=>({matches:false});
+globalThis.Image=class{width=1254;height=1254;set src(value){this.url=value;if(value.includes('v4')){this.width=1536;this.height=1024;}queueMicrotask(()=>this.onload());}};
+globalThis.document={createElement(){return {width:0,height:0,getContext(){return {drawImage(...args){if(args.length===9)draws.push(args.slice(1));},getImageData(x,y,w,h){return {data:new Uint8ClampedArray(w*h*4)};},putImageData(){}};}};}};
+const maps=await loadPhotoFacades();assert.equal(maps.length,6);
+assert.equal(await loadPhotoFacades(),maps,'shared maps are cached for streaming');
+assert.ok(maps.every(map=>map.image.width===512&&map.image.height===512),'mobile texture crops stay bounded');
+assert.ok(maps.every(map=>map.wrapS===1001&&map.wrapT===1001),'projected facade images clamp to the wall mask without tiling');
+assert.ok(maps.every(map=>getFacadeEmissiveMap(map)),'every facade has its corresponding night mask');
+assert.ok(maps.every(map=>map.userData.daySurface===map&&map.userData.nightSurface===map),'each painted facade keeps its day surface and separate night window mask');
+assert.deepEqual(draws[0],[0,0,512,512,0,0,512,512]);
+assert.deepEqual(draws[5],[1024,512,512,512,0,0,512,512]);
+const legacy=await loadPhotoFacades('./facades/photographic-atlas-v2.webp');assert.equal(legacy.length,4,'legacy2x2 callers retain four cells');
+assert.deepEqual(draws[6],[0,0,627,627,0,0,512,512]);
+const cutouts=await loadPhotoFacades('./facades/residential-cutout-v2.png');assert.equal(cutouts.length,4,'transparent residential cutout atlases load as four independent facades');
+assert.ok(draws.slice(7).every(draw=>draw[2]===627&&draw[3]===627),'cutout atlas isolates each house cell without neighboring-image bleed');
+const mobile=await loadMobileFacades();assert.equal(mobile.length,4,'lightweight Strip atlas includes two day/night facade pairs');
+for(const i of [0,2]){assert.equal(mobile[i].userData.daySurface,mobile[i]);assert.equal(mobile[i].userData.nightSurface,mobile[i+1]);assert.equal(mobile[i+1].userData.daySurface,mobile[i]);assert.equal(mobile[i+1].userData.nightSurface,mobile[i+1]);}
+assert.ok(mobile.every(map=>map.wrapS===1001&&map.wrapT===1001),'painted mobile facades clamp cleanly at the building mask');
+const cutoutBytes=readFileSync(new URL('../facades/residential-cutout-v2.png',import.meta.url));assert.equal(cutoutBytes.subarray(1,4).toString(),'PNG','shipped cutout asset is a PNG');assert.equal(cutoutBytes[25],6,'shipped home cutout atlas has a real RGBA alpha channel');
+globalThis.location={search:'?quality=integrated'};
+const architectural=await loadPhotoFacades('./facades/whole-city-building-atlas-v324.webp');
+assert.equal(architectural.length,8,'the shared architectural atlas exposes all eight cells');
+assert(architectural.every(map=>map.image.width===256&&getFacadeEmissiveMap(map)?.image.width===256),'integrated graphics allocates quarter-size day and night textures');
+console.log('Photo facade loading passed: bounded crops, matching masks, shared eight-cell atlas, low-memory quality and legacy grid.');

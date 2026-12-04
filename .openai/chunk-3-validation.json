@@ -1,0 +1,228 @@
+{
+  "chunk": 3,
+  "objective": "Prevent old district loads from delaying flight streaming; remove GPU-only preparation from CPU streaming",
+  "rootCauses": [
+    "The flight tick refused new requests while any district load was active, even after leaving its planned area",
+    "CPU/Canvas2D renderer exposes compileAsync for compatibility, so streaming scheduled GPU preparation batches that did no work"
+  ],
+  "implementation": [
+    "Retarget active streaming only when the player leaves the pinned area; keep request deduplication and retry backoff",
+    "Existing loadArea queue serializes attachment and cancels obsolete downloads through the shared prefetch plan",
+    "Retain old geometry until the current district attaches, and suppress cancellation status from superseded requests",
+    "Preserve high-altitude autopilot and landing preparation protections",
+    "Skip shader preparation for CPU/software rendering while retaining all GPU batching and cancellation checks"
+  ],
+  "files": [
+    "city-streaming.js",
+    "map-engine-mobile.js",
+    "stream-shader-preparation.js",
+    "tests/flight-stream-retarget.mjs",
+    "tests/stream-shader-preparation.mjs",
+    "tests/crash-recovery-251.mjs"
+  ],
+  "validation": {
+    "suites": [
+      {
+        "test": "cpu-renderer",
+        "passed": true
+      },
+      {
+        "test": "cpu-cinematic",
+        "passed": true
+      },
+      {
+        "test": "city-traffic",
+        "passed": true
+      },
+      {
+        "test": "facade-load-recovery",
+        "passed": true
+      },
+      {
+        "test": "photo-facade-loading",
+        "passed": true
+      },
+      {
+        "test": "facade-texture-budget",
+        "passed": true
+      },
+      {
+        "test": "release-experience",
+        "passed": true
+      },
+      {
+        "test": "mission-first-session",
+        "passed": true
+      },
+      {
+        "test": "hud-model",
+        "passed": true
+      },
+      {
+        "test": "mobile-weapon-controls",
+        "passed": true
+      },
+      {
+        "test": "standard-controller",
+        "passed": true
+      },
+      {
+        "test": "gesture-input",
+        "passed": true
+      },
+      {
+        "test": "gameplay-regressions",
+        "passed": true
+      },
+      {
+        "test": "flight-state",
+        "passed": true
+      },
+      {
+        "test": "flight-tuning",
+        "passed": true
+      },
+      {
+        "test": "flight-input-latency",
+        "passed": true
+      },
+      {
+        "test": "mobile-startup",
+        "passed": true
+      },
+      {
+        "test": "startup-preload",
+        "passed": true
+      },
+      {
+        "test": "startup-progress-ui",
+        "passed": true
+      },
+      {
+        "test": "background-startup",
+        "passed": true
+      },
+      {
+        "test": "webgl-fallback",
+        "passed": true
+      },
+      {
+        "test": "webgl2-startup",
+        "passed": true
+      },
+      {
+        "test": "render-lifecycle",
+        "passed": true
+      },
+      {
+        "test": "predictive-streaming",
+        "passed": true
+      },
+      {
+        "test": "buffer-demand-priority",
+        "passed": true
+      },
+      {
+        "test": "local-city-assets",
+        "passed": true
+      },
+      {
+        "test": "city-streaming",
+        "passed": true
+      },
+      {
+        "test": "city-load-budget",
+        "passed": true
+      },
+      {
+        "test": "city-facade-finish",
+        "passed": true
+      },
+      {
+        "test": "release-cache",
+        "passed": true
+      },
+      {
+        "test": "performance-guardrails",
+        "passed": true
+      },
+      {
+        "test": "device-worker",
+        "passed": true
+      },
+      {
+        "test": "whole-city-distance-parity",
+        "passed": true
+      },
+      {
+        "test": "city-proxy-tiles",
+        "passed": true
+      },
+      {
+        "test": "control-upgrade",
+        "passed": true
+      },
+      {
+        "test": "flight-stream-retarget",
+        "passed": true
+      },
+      {
+        "test": "stream-shader-preparation",
+        "passed": true
+      },
+      {
+        "test": "crash-recovery-251",
+        "passed": true
+      },
+      {
+        "test": "autopilot-hypersonic",
+        "passed": true
+      },
+      {
+        "test": "flight-straight-trajectories",
+        "passed": true
+      }
+    ],
+    "passed": 40,
+    "total": 40,
+    "build": "passed; 7136 offline asset hash/size checks and five browser entry graphs",
+    "workerRoutingValidator": "passed",
+    "integration": "Actual flight tick and loadArea functions execute against a deliberately blocked transport: obsolete request aborted; new request completes; no stale GLB parse; previous geometry retained until replacement; duplicate requests and stale cancellation errors prevented; autopilot and landing retained",
+    "shaderFixture": {
+      "children": 616,
+      "GPUCompileBatches": 154,
+      "GPUYieldCalls": 154,
+      "CPUCompileBatches": 0,
+      "CPUYieldCalls": 0,
+      "note": "Deterministic fixture, not device FPS or measured gameplay latency"
+    },
+    "browser": {
+      "mode": "CPU Canvas2D, managed Chrome",
+      "observations": [
+        "JC selected and takeoff triggered",
+        "HYPERFLIGHT state entered; Grace cost applied",
+        "Mission distance increased from 35 m to about 1167 m",
+        "Braking displayed 0 km/h at about 25 m clearance",
+        "Editor tile selection changed to C15_R15",
+        "Status reported one active detailed tile and 439 editable features",
+        "Compact HUD remained visible and usable"
+      ],
+      "screenshot": ".openai/evidence/chunk3-flight-cpu.jpg"
+    }
+  },
+  "performance": {
+    "verified": "Removal of 154 preparation calls/yields in the 616-child CPU fixture; prompt route replacement while prior transport is blocked",
+    "unverified": [
+      "Physical Android/Safari frame times",
+      "GPU flight rendering quality",
+      "Whole-city uninterrupted hypersonic benchmark"
+    ]
+  },
+  "knownLimitations": [
+    "CPU city rendering, painter ordering and photographic flight-pose clipping remain rough; this is not a photoreal or AAA certification",
+    "Live provider-backed NPC dialogue was not exercised"
+  ],
+  "status": "Validated candidate; native Sites deployment result determines publication",
+  "nextPriority": "GPU/physical-device flight profiling and visible character/city rendering artifacts",
+  "rollbackSource": "da8a15fafd6857c3dd3ccd5836062229a6663fea"
+}

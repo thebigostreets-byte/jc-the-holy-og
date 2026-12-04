@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import * as THREE from '../three.module.js';
+import {crowdAppearance,createVolumeCrowd} from '../volume-crowd.js';
+const looks=Array.from({length:48},(_,slot)=>crowdAppearance({slot}));
+assert.ok(new Set(looks.map(x=>x.skin)).size>=5,'crowd spans skin tones');
+assert.ok(new Set(looks.map(x=>x.shirt)).size>=6,'crowd clothing colors vary');
+assert.ok(new Set(looks.map(x=>x.height)).size>=6&&new Set(looks.map(x=>x.build)).size>=6,'body proportions vary');
+assert.equal(new Set(looks.map(x=>x.hairStyle)).size,4,'hair silhouettes vary');
+const root=new THREE.Group(),crowd=createVolumeCrowd(root,{capacity:48}),npcs=Array.from({length:48},(_,slot)=>({slot,id:slot,faction:'civilian',position:new THREE.Vector3(slot%8,1.55,Math.floor(slot/8)),sprite:{rotation:{y:0}},moving:true,gait:slot}));
+crowd.update(npcs,new THREE.Vector3(),100);assert.ok(root.children.some(mesh=>mesh.name==='volumetric NPC hair'&&mesh.count===48));assert.ok(npcs.every(npc=>npc.volumeVisible));crowd.dispose();
+console.log('PASS: nearby pedestrian appearances vary while retaining the instanced crowd pipeline.');

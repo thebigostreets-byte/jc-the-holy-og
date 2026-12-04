@@ -1,5 +1,5 @@
 import * as THREE from './three.module.js';
-import {cloneBuildingMaterial} from './map-materials.js';
+import {cloneBuildingMaterial} from './map-materials.js?v=221';
 
 const waitForStudio = () => new Promise(resolve => {
   const timer = setInterval(() => {if (window.studio) {clearInterval(timer);resolve(window.studio);}},100);

@@ -1,0 +1,61 @@
+{
+  "source": "Existing approved photographic PNG pose sheets; compiled once, no runtime masking",
+  "cell": 384,
+  "assets": [
+    {
+      "file": "character-art/jc-ready-rear-locomotion-384-v6.webp",
+      "frames": 16,
+      "width": 1536,
+      "height": 1536
+    },
+    {
+      "file": "character-art/jc-ready-rear-flight-384-v6.webp",
+      "frames": 9,
+      "width": 1152,
+      "height": 1152
+    },
+    {
+      "file": "character-art/jc-ready-rear-actions-384-v6.webp",
+      "frames": 14,
+      "width": 1536,
+      "height": 1536
+    },
+    {
+      "file": "character-art/jc-ready-front-locomotion-384-v6.webp",
+      "frames": 16,
+      "width": 1536,
+      "height": 1536
+    },
+    {
+      "file": "character-art/jc-ready-front-flight-384-v6.webp",
+      "frames": 9,
+      "width": 1152,
+      "height": 1152
+    },
+    {
+      "file": "character-art/jc-ready-front-actions-384-v6.webp",
+      "frames": 14,
+      "width": 1536,
+      "height": 1536
+    },
+    {
+      "file": "character-art/jc-ready-rear-weapon-384-v6.webp",
+      "frames": 16,
+      "width": 1536,
+      "height": 1536
+    },
+    {
+      "file": "character-art/jc-ready-front-weapon-384-v6.webp",
+      "frames": 16,
+      "width": 1536,
+      "height": 1536
+    },
+    {
+      "file": "character-art/jc-ready-rear-combat-384-v6.webp",
+      "frames": 12,
+      "width": 1536,
+      "height": 1152
+    }
+  ],
+  "verifiedFrames": 122
+}

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "provider": "built-in image_gen",
+  "representation": "Synthetic photographic surface and botanical cutout textures; not surveyed property photographs or measured material scans.",
+  "created": "2026-10-27",
+  "originals": {
+    "surfaceAtlas": "E:/CodexHome/generated_images/01a17b67-28e9-7450-9f1e-88c697ba3005/exec-ec3ba25d-ed07-44da-9f9c-bcb1b4878ee9.png",
+    "palmFrond": "E:/CodexHome/generated_images/01a17b67-28e9-7450-9f1e-88c697ba3005/exec-172a2607-4e13-4f90-9fdf-81c9e47d9d32.png",
+    "rejectedPalmFrond": "E:/CodexHome/generated_images/01a17b67-28e9-7450-9f1e-88c697ba3005/exec-b9f478a8-1345-49d8-a0ba-630c90fdb06a.png"
+  },
+  "prompts": {
+    "surfaceAtlas": "Create a production game texture atlas, landscape aspect ratio 3:2, 1536 by 1024 pixels or higher, a precise edge-to-edge grid of THREE equal columns and TWO equal rows, SIX square material cells. This is PHOTOREALISTIC FLAT DIFFUSE ALBEDO PHOTOGRAPHY of surface materials, not a rendered building, not a mockup, no perspective. Each cell is independently seamlessly tileable on all four edges, with uniform exposure and even neutral diffuse illumination, no cast shadows, no vignettes, no specular highlights, no gradients, no borders or gutters, no labels or text. Exact cell order: TOP LEFT clean ivory fine-pored limestone, finely sawn architectural stone, restrained natural mineral variation, one metre physical surface. TOP MIDDLE warm cream beige travertine, faint elongated pores and subtle filled veins, one metre physical surface. TOP RIGHT weathered brushed bronze architectural metal with very fine horizontal brushing and restrained brown-gold patina, no bright shine, one metre surface. BOTTOM LEFT realistic dark grey fine aggregate asphalt pavement, subdued mineral flecks, tiny asphalt pores, no road markings, no objects, four metre surface. BOTTOM MIDDLE warm light cream concrete sidewalk surface, fine aggregate and subtle wear, no paving joints, no footprints, no objects, four metre surface. BOTTOM RIGHT natural red-tan terracotta architectural clay, subtle handmade mineral colour variation and fine pores, no masonry joints, one metre surface. Materials must read as real camera photographs with fine, restrained grain. Keep each cell full and separate exactly at the one-third/two-third width and half-height boundaries. Avoid cartoon, illustration, plastic, toy, exaggerated grunge, cracks, debris, entire buildings, window grids, shadows, bevels, watermarks.",
+    "palmFrond": "Generate one single photorealistic date palm frond as a production alpha texture for curved 3D vegetation cards. Landscape composition, roughly 3:1 aspect ratio, isolated on a genuinely transparent background with clean preserved alpha around every slender leaflet. Orthographic view from directly above the frond, evenly lit neutral soft diffuse light with no cast shadow and no background. The long central petiole begins at the far LEFT edge at mid-height, extends horizontally rightward and gently tapers to the narrow tip at the far RIGHT edge at mid-height. Realistic densely spaced long thin feather-like olive green leaflets branch naturally from BOTH sides of the central stem, longest through the middle third and shorter toward both ends. Leaflets have fine parallel fibre detail, subtle natural greens, slightly dry warm edges on a few leaflets, plausible botany, no oversized broad leaves. Keep the frond fully within the frame except the cut stem at left edge, with empty transparent margin above and below. No tree trunk, no full tree, no pot, no ground, no scene, no checkerboard painted into pixels, no black or white background, no text, no watermark, no multiple separate fronds. It should look like a real leaf photographed as a precise cutout, not an illustration or 3D render.",
+    "palmFrondCorrection": "Edit this exact palm frond texture. Change only the flawed colored edge artifacts: remove every bright red pixel, red halo, and red splotch near the top leaflet tips, restoring those leaflet edges to natural olive green with clean transparency. Preserve the same long single date palm frond, central horizontal stem from left to right, dense slender leaflets, original photographic fibers, original composition, length, green coloration, and genuine transparent background. All leaf interiors should have natural solid coverage; transparency belongs only outside the frond and in narrow anti-aliased leaflet edges. No painted black/white/checkerboard background. No new object, no scene, no text. Output the corrected isolated frond with transparent alpha and natural green edge colors only."
+  },
+  "runtime": {
+    "limestone": {
+      "file": "limestone.webp",
+      "metresPerTile": 1
+    },
+    "travertine": {
+      "file": "travertine.webp",
+      "metresPerTile": 1
+    },
+    "bronze": {
+      "file": "bronze.webp",
+      "metresPerTile": 1
+    },
+    "asphalt": {
+      "file": "asphalt.webp",
+      "metresPerTile": 4
+    },
+    "concrete": {
+      "file": "concrete.webp",
+      "metresPerTile": 4
+    },
+    "terracotta": {
+      "file": "terracotta.webp",
+      "metresPerTile": 1
+    },
+    "palmFrond": {
+      "file": "palm-frond.webp",
+      "orientation": "petiole at left, tip at right; dense slender leaflets on both sides",
+      "alpha": true
+    }
+  },
+  "processing": "Exact atlas cell crop and WebP delivery compression using browser Canvas2D. No creative changes. Surface cells512px; palm frond1536x512px. Keep original generated PNGs at their default E-drive locations. A targeted built-in imagegen edit removed red leaflet-edge artifacts before final packing.",
+  "limitations": [
+    "Generated texture edge variation remains; seamless intent was requested but no zero-error seam claim is made.",
+    "Normal and roughness response must be estimated by runtime shader; these are albedo textures only."
+  ]
+}

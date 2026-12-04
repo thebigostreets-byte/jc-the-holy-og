@@ -18,7 +18,7 @@ const profiles = {
   low: { roadFile: "vegas-roads-low.js", renderScale: .72, frameInterval: 33, npcCount: 8 },
   medium: { roadFile: "vegas-roads-medium.js", renderScale: 1, frameInterval: 33, npcCount: 14 },
   high: { roadFile: "vegas-roads.js", renderScale: 1.25, frameInterval: 33, npcCount: 20 },
-  ultra: { roadFile: "vegas-roads.js", renderScale: 1.5, frameInterval: 16, npcCount: 28 },
+  ultra: { roadFile: "vegas-roads.js", renderScale: 2, frameInterval: 16, npcCount: 28 },
 };
 const selected = profiles[profile];
 
@@ -49,7 +49,8 @@ window.JC_PERFORMANCE = {
 
 function applyRendererScale() {
   const renderer = window.JC_RENDERER;
-  if (renderer?.setPixelRatio) renderer.setPixelRatio(Math.min(devicePixelRatio || 1, window.JC_RENDER_SCALE));
+  const budget = Number.isFinite(window.JC_MAX_RENDER_DPR) ? window.JC_MAX_RENDER_DPR : Infinity;
+  if (renderer?.setPixelRatio) renderer.setPixelRatio(Math.min(devicePixelRatio || 1, window.JC_RENDER_SCALE, budget));
 }
 
 function degrade(reason) {

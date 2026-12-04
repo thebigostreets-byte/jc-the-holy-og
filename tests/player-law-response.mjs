@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {createWantedState,recordWitnessedPlayerCrime,updateWantedState,wantedLabel} from '../npc-law-response.js';
+const state=createWantedState();
+assert.equal(recordWitnessedPlayerCrime(state,{witnessCount:0,severity:5,now:1000}),null,'unwitnessed incidents do not create wanted status');
+assert.equal(state.stars,0);
+assert.equal(recordWitnessedPlayerCrime(state,{witnessCount:2,severity:2,now:1000}).stars,1,'a witnessed assault draws a local response');
+assert.equal(recordWitnessedPlayerCrime(state,{witnessCount:1,severity:3,now:2000}).stars,3,'weapon use escalates the wanted level');
+assert.equal(recordWitnessedPlayerCrime(state,{witnessCount:1,severity:5,now:3000}).stars,5,'severity and repeat incidents cap at five stars');
+const deadline=state.expiresAt;
+assert.equal(updateWantedState(state,deadline+1,{officerSight:true}).stars,5,'an officer who can still see the player prevents cooldown');
+assert.equal(updateWantedState(state,deadline+9001,{officerSight:false}).cleared,true,'the search ends after the player breaks sight and evades the response');
+assert.equal(state.score,0);
+assert.equal(wantedLabel(3),'★★★☆☆');
+console.log('PASS witnessed crime, escalating five-star response, line-of-sight cooldown and wanted UI');

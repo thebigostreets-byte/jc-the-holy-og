@@ -1,25 +1,38 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {blenderFacadeGlow,blenderFacadeTint,setBlenderSurfaceLighting} from '../blender-realism.js';
 import * as THREE from '../three.module.js';
-import {buildingSurface,wallUV} from '../physical-building-materials.js';
-
+import {buildingSurface,wallUV,maskedWallUV,installFacadeVariation} from '../physical-building-materials.js';
 const photos=Array.from({length:4},()=>new THREE.Texture());
 const physical=Array.from({length:6},()=>new THREE.Texture());
-const kinds=new Set();
-const sharedCasinoTexture=new THREE.Texture();
-for(const identity of [
- {name:'Blood Bay',type:'casino'},
- {name:'Blood Pyramid',type:'casino'},
- {name:'666',type:'casino'},
- {name:'Generic Strip Resort',type:'casino'}
-]){
- const surface=buildingSurface('NGA14-casino-'+identity.name,50,photos,physical,identity,{casino:sharedCasinoTexture});
- assert.ok(photos.includes(surface.map),'named casino uses a photographic facade instead of the single shared generated casino map');
- assert.notEqual(surface.map,sharedCasinoTexture);
- assert.equal(surface.kind,'casino photographic facade');
+const modernPhotos=Array.from({length:6},()=>new THREE.Texture());
+const landmarkNames=['MGM Grand','Bellagio','Paris Las Vegas','Caesars Palace','New York-New York','Luxor'];
+for(let i=0;i<landmarkNames.length;i++){
+ const surface=buildingSurface('landmark-'+i,50,modernPhotos,physical,{name:landmarkNames[i]});
+ assert.equal(surface.map,modernPhotos[i],'each landmark uses its authored facade cell');
+ assert.ok(surface.scale[1]>=11.7&&surface.scale[1]<=14.31,'four floors repeat at a plausible varied physical height');
+ assert.ok(surface.scale[0]>8&&surface.scale[0]<12,'three bays repeat at a plausible width');
+ if(i===0){const tint=new THREE.Color(surface.color);assert.ok(tint.r>tint.g*8&&tint.r>tint.b*4,'MGM facade tint is strongly red');}else assert.ok(new THREE.Color(surface.color).r>.9,'photo color is not stained by a second dark tint');
 }
-
+const tallTypes=new Set(Array.from({length:1000},(_,i)=>buildingSurface('tower-'+i,80,modernPhotos,physical).map));assert.equal(tallTypes.size,6,'ordinary towers mix glass, stone and brick instead of repeating two skins');
+assert.ok(Array.from({length:100},(_,i)=>buildingSurface(`tower-${i}`,80,modernPhotos,physical).imageMask).every(Boolean),'city photo facades use geometry masks');
+assert.ok(buildingSurface('physical-only',40,[],physical).map,'photo failure retains a physical wall fallback');
+const stripPhoto=new THREE.Texture(),stripFacades=Array.from({length:6},()=>new THREE.Texture()),vegasFacades=Array.from({length:6},()=>new THREE.Texture());
+const stripGenerated={stripPhotorealHotel:stripPhoto,stripFacades,stripPaintedFacades:stripFacades,stripVariantFacades:stripFacades,vegasFacades,homes:Array.from({length:4},()=>new THREE.Texture())};
+const stripTowers=Array.from({length:512},(_,i)=>buildingSurface(`strip-tower-${i}`,80,modernPhotos,physical,null,stripGenerated,'strip',{stripTile:true}));
+const stripPhotoTowers=stripTowers.filter(surface=>surface.kind==='photographic Strip hotel');
+assert.equal(stripPhotoTowers.length,512,'every eligible generic Strip tower receives a photographic façade');
+assert.ok(stripTowers.every(surface=>[stripPhoto,...vegasFacades].includes(surface.map)&&!surface.imageMask&&surface.scale[0]>17&&surface.scale[1]>28),'every tower tiles a real hotel elevation at architectural scale');
+assert.equal(new Set(stripTowers.map(surface=>surface.map)).size,7,'the full Strip tower mix uses all seven photographic elevations');
+assert.ok(stripTowers.some(surface=>surface.map===stripPhoto),'the dedicated Strip hotel photo is represented in the full tower mix');
+assert.ok(stripTowers.every(surface=>!surface.kind.startsWith('physical Strip ')),'photographic towers cannot be overwritten by generic surface finishes');
+const stripPodiums=Array.from({length:256},(_,i)=>buildingSurface(`strip-podium-${i}`,5+i%19,modernPhotos,physical,null,stripGenerated,'strip',{stripTile:true,width:60,depth:30}));
+assert.ok(stripPodiums.every(surface=>[...stripFacades,...vegasFacades,stripPhoto].includes(surface.map)&&surface.imageMask),'Strip podiums and mid-rises keep their photographic facade masks');
+assert.ok(stripTowers.every((surface,i)=>surface.map===buildingSurface(`strip-tower-${i}`,80,modernPhotos,physical,null,stripGenerated,'strip',{stripTile:true}).map),'Strip skin selection is deterministic');
+assert.notEqual(buildingSurface('strip-landmark',80,modernPhotos,physical,{name:'Bellagio'},stripGenerated,'strip',{stripTile:true}).map,stripPhoto,'named landmarks keep their authored resort identity');
+assert.notEqual(buildingSurface('strip-home',6,modernPhotos,physical,{category:'single-family residential'},stripGenerated,'strip',{stripTile:true,width:18,depth:22}).map,stripPhoto,'residential buildings keep their home skin');
+const kinds=new Set();
 for(let i=0;i<1000;i++){
  const id=`NGA14-${i}`,surface=buildingSurface(id,5,photos,physical);
  kinds.add(surface.kind);assert.ok(surface.map);assert.ok(surface.scale.every(x=>x>0));
@@ -27,25 +40,48 @@ for(let i=0;i<1000;i++){
  assert.ok(photos.includes(buildingSurface(id,80,photos,physical).map),'tall facades retain windows');
  assert.ok(buildingSurface(id,10,photos.slice(0,3),[]).map,'partial photo fallback remains usable');
 }
-assert.equal(kinds.size,6,'facades and all five wall materials are assigned');
+assert.ok([3,4].includes(kinds.size),'low-rise homes keep a neighborhood-limited set of three or four facade styles');
+const lowRiseIds=Array.from({length:256},(_,i)=>buildingSurface(`house-${i}`,5,modernPhotos,physical));
+assert.ok(lowRiseIds.every(surface=>physical.includes(surface.map)&&surface.residential&&surface.sideSurface),'missing single-house images use construction materials instead of unrelated facade entrances');
+assert.ok(new Set(lowRiseIds.map(surface=>surface.kind)).size>=3,'low-rise neighborhoods visibly mix photo stucco, brick, stone, and industrial facades');
+const homePhotos=Array.from({length:4},()=>new THREE.Texture());
+const routedHomes=Array.from({length:64},(_,i)=>buildingSurface(`residence-${i}`,6,modernPhotos,physical,{category:'single-family residential'},{homes:homePhotos},'east-vegas',{width:18,depth:22}));
+assert.ok(routedHomes.every(surface=>homePhotos.includes(surface.map)),'residential footprints prioritize dedicated full-house imagery over tower and apartment photos');
+assert.ok(routedHomes.every(surface=>surface.imageMask&&surface.residential&&surface.kind.startsWith('single-front home')),'dedicated house elevations are restricted by the single-front residential renderer');
+assert.ok(new Set(routedHomes.map(surface=>surface.map)).size>=3,'a neighborhood receives three or four coherent but distinct house elevations');
 const positions=new THREE.Float32BufferAttribute([0,0,0,6,6,0,0,0,0,0,6,6,0,0,0,Math.SQRT1_2*6,6,-Math.SQRT1_2*6],3);
 const normals=new THREE.Float32BufferAttribute([0,0,1,0,0,1,1,0,0,1,0,0,Math.SQRT1_2,0,Math.SQRT1_2,Math.SQRT1_2,0,Math.SQRT1_2],3);
 const uv=wallUV(positions,normals,6,6);
 assert.ok(Math.abs(uv[2]-1)<.0001);assert.equal(uv[3],1);
 assert.ok(Math.abs(Math.abs(uv[6])-1)<.0001);assert.equal(uv[7],1);
+const shifted=wallUV(positions,normals,6,6,.25);assert.ok(Math.abs(shifted[0]-(uv[0]+.25))<.0001,'stable per-building UV phases reduce repeated facade alignment');
+const offsets=new Set(Array.from({length:64},(_,i)=>buildingSurface(`NGA14-${i}`,18,photos,physical).patternOffset));assert.ok(offsets.size>50,'ordinary buildings receive deterministic facade phases');
 assert.ok(Math.abs(uv[10]-1)<.0001,'diagonal walls keep the same metre scale');
-const engine=readFileSync(new URL('../map-engine.js',import.meta.url),'utf8');
+const masked=maskedWallUV(positions,normals);
+assert.equal(masked.length,positions.count*2);
+assert.ok(masked.every(value=>value>=0&&value<=1),'photo masks clamp the image to the building facade bounds');
+assert.ok(masked.some(value=>value===0)&&masked.some(value=>value===1),'projected facade uses the complete source image without tiled UVs');
+const photoMaterial=new THREE.MeshStandardMaterial({map:modernPhotos[0]});
+installFacadeVariation(photoMaterial,buildingSurface('visible-photo',40,modernPhotos,physical));
+const photoShader={vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader,uniforms:{}};
+photoMaterial.onBeforeCompile(photoShader);
+assert.match(photoShader.fragmentShader,/totalEmissiveRadiance\+=sampledDiffuseColor\.rgb\*0\.11/,'near photo facades remain readable under the dark night rig');
+assert.match(photoMaterial.customProgramCacheKey(),/jc-facade-variation-v4:photo-city:/,'visibility shader invalidates the previous cached program');
+const engine=readFileSync(new URL('../map-engine-mobile.js',import.meta.url),'utf8');
 const gameSource=readFileSync(new URL('../jc-map-game.js',import.meta.url),'utf8');
 const material=new THREE.MeshStandardMaterial({name:'NGA14-1_walls',color:'#ddd5c8',map:photos[0]});
 material.userData={physicalSurface:'painted stucco',original:{color:material.color.clone(),map:material.map,roughness:.9}};
 const mesh=new THREE.Mesh(new THREE.BoxGeometry(),material),ob={children:[mesh]};
-const context=vm.createContext({THREE,game:{edits:new Map()},buildingHash:()=>0});
+const context=vm.createContext({THREE,blenderFacadeGlow,blenderFacadeTint,setBlenderSurfaceLighting,game:{edits:new Map()},buildingHash:()=>0,cursedTextures:photos,vegasTints:[0x9c426a],buildingNightMode:true,getFacadeEmissiveMap:texture=>texture===photos[0]?photos[2]:null});
 vm.runInContext(engine.slice(engine.indexOf('function setAppearance'),engine.indexOf('function updateEdit')),context);
 vm.runInContext(gameSource.slice(gameSource.indexOf('function applyBuildingTheme'),gameSource.indexOf('function restoredMap')),context);
 context.setAppearance(ob,{});assert.equal(material.color.getHexString(),'ddd5c8','default paint survives appearance setup');
 context.setAppearance(ob,{wallColor:'#789abc'});context.applyBuildingTheme(mesh,'NGA14-1');
 assert.equal(material.color.getHexString(),'789abc','entering play preserves user paint');assert.equal(material.map,photos[0]);
-context.applyBuildingTheme(mesh,'NGA14-1',true);assert.equal(material.map,photos[0],'redemption keeps the physical facade');assert.equal(material.emissiveIntensity,.1);
+context.applyBuildingTheme(mesh,'NGA14-1',true);assert.equal(material.map,photos[0],'redemption keeps the physical facade');assert.equal(material.emissiveMap,photos[2],'night emission uses the matching facade window mask');assert.equal(material.emissiveIntensity,.78,'redemption warms the physical facade without replacing its material');
 context.setAppearance(ob,{surface:'plain'});assert.equal(material.map,null);
 context.setAppearance(ob,{});assert.equal(material.map,photos[0]);
-console.log('Physical materials passed: repeatable paint, facade heights, metre scale, fallback, user edits, redemption, and surface reset.');
+const authored=new THREE.MeshStandardMaterial({color:'#cc8844'}),detail=new THREE.Mesh(new THREE.BoxGeometry(),authored);detail.userData.jcLandmarkDetail='test';detail.userData.owner=ob;ob.children.push(detail);
+assert.doesNotThrow(()=>context.setAppearance(ob,{}),'authored landmark material can omit GIS source metadata');assert.equal(authored.color.getHexString(),'cc8844','editor paint cannot overwrite authored landmark finish');
+authored.emissive.set('#ffcf88');authored.emissiveIntensity=.62;context.buildingNightMode=false;context.applyBuildingTheme(detail,'NGA14-1');assert.equal(authored.emissiveIntensity,0,'authored details turn off during daytime');context.buildingNightMode=true;context.applyBuildingTheme(detail,'NGA14-1');assert.equal(authored.emissiveIntensity,.62,'authored details recover their original night illumination');
+console.log('Physical materials passed: stable facades, UV phases, matching night masks, editor safety, and surface reset.');

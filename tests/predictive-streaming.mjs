@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
-import {predictTravel,createPrefetchCache} from '../predictive-streaming.js';
+import {predictTravel,createPrefetchCache,prioritizedTilePlan,bufferHorizonSeconds} from '../predictive-streaming.js';
 assert.deepEqual(predictTravel({x:100,z:50},{x:80,z:50},400),{x:142.5,z:50});
 assert.deepEqual(predictTravel({x:50,z:100},{x:50,z:120},400),{x:50,z:57.5});
-const jump=predictTravel({x:10000,z:0},{x:0,z:0},1);assert.ok(jump.x<=10102,'teleport samples cannot produce unlimited prefetch distance');
+const jump=predictTravel({x:10000,z:0},{x:0,z:0},1);assert.ok(jump.x<=11700,'teleport samples cannot produce unlimited prefetch distance');
+assert.deepEqual(predictTravel({x:720,z:0},{x:0,z:0},400,2.5),{x:5220,z:0},'hypersonic travel warms tiles 4.5 km ahead');
 assert.deepEqual(predictTravel({x:1,z:2},null,0),{x:1,z:2});
+assert.equal(bufferHorizonSeconds(5),55);assert.equal(bufferHorizonSeconds(900,true),24);assert.equal(bufferHorizonSeconds(900),24);
+const grid=Array.from({length:9},(_,i)=>({id:`${Math.floor(i/3)},${i%3}`,column:Math.floor(i/3),row:i%3}));assert.deepEqual(prioritizedTilePlan(grid,'1,1',['2,2','0,0'],1,7).slice(0,5),['1,1','0,1','1,0','1,2','2,1']);assert.ok(prioritizedTilePlan(grid,'1,1',['2,2'],0,7).includes('2,2'));
+
 let calls=0;
 const cache=createPrefetchCache(async key=>{calls++;return new Uint8Array(key==='large'?20:4);},{maxBytes:8,maxEntries:2});
 await cache.prefetch('a');await cache.prefetch('b');assert.equal(cache.stats().bytes,8);
@@ -13,8 +17,20 @@ await cache.prefetch('large');assert.equal(cache.stats().bytes,4,'oversized tile
 let finish,fetches=0;
 const shared=createPrefetchCache(()=>{fetches++;return new Promise(resolve=>finish=resolve);});
 const warm=shared.prefetch('next');await Promise.resolve();const demand=shared.get('next');
-assert.equal(await shared.prefetch('other'),false,'only one speculative download runs at a time');
-finish(new Uint8Array(5));await warm;await demand;assert.equal(fetches,1,'prefetch and demand share a pending request');assert.equal(shared.stats().bytes,0,'demand releases the warm byte buffer');
+const other=shared.prefetch('other');assert.equal(shared.stats().queued,1,'speculative work queues behind the active request');
+finish(new Uint8Array(5));await warm;await demand;await Promise.resolve();assert.equal(fetches,2,'prefetch and demand share requests while queued work starts after release');finish(new Uint8Array(3));await other;assert.equal(shared.stats().bytes,3);
 const late=shared.prefetch('stale');await Promise.resolve();shared.clear();finish(new Uint8Array(5));await late;assert.equal(shared.stats().bytes,0,'folder changes cannot retain stale prefetch results');
 let attempts=0;const retry=createPrefetchCache(()=>{if(++attempts===1)throw Error('offline');return new Uint8Array(3);});assert.equal(await retry.prefetch('x'),false);assert.equal((await retry.get('x')).length,3,'failed speculative loads never block demand retries');
 console.log('PASS: travel prediction, memory ceilings, eviction, deduplication, request limits, stale-result rejection and retry.');
+const {corridorPoints}=await import('../predictive-streaming.js');
+const corridor=corridorPoints({x:0,z:0},{x:14400,z:0});assert.equal(corridor.length,21);assert.equal(corridor.at(-1).x,14400);assert.ok(corridor.every(p=>p.z===0));
+let active=0,peak=0,releases=[];
+const parallel=createPrefetchCache(async()=>{active++;peak=Math.max(peak,active);await new Promise(resolve=>releases.push(resolve));active--;return new Uint8Array(4);},{maxBytes:16,maxEntries:4,maxConcurrent:2});
+const requests=[parallel.prefetch('north-1'),parallel.prefetch('north-2'),parallel.prefetch('north-3')];
+await new Promise(resolve=>setTimeout(resolve,0));assert.equal(peak,2);let released=0;while(released<3){await new Promise(resolve=>setTimeout(resolve,0));const batch=releases.splice(0);assert.ok(batch.length);released+=batch.length;batch.forEach(resolve=>resolve());}await Promise.all(requests);assert.equal(parallel.stats().entries,3);
+let urgentStarted=false,aborted=0;
+const urgent=createPrefetchCache((key,signal)=>key==='stale'?new Promise((resolve,reject)=>signal.addEventListener('abort',()=>{aborted++;reject(Error('aborted'));},{once:true})):Promise.resolve(new Uint8Array([7])),{maxConcurrent:1});
+const stale=urgent.prefetch('stale');await new Promise(resolve=>setTimeout(resolve,0));const demanded=urgent.get('current');await demanded;assert.equal(aborted,1,'visible tile demand aborts stale speculative network work');assert.equal(await stale,false);
+let sameTileAttempts=0;const sameTile=createPrefetchCache((key,signal)=>{sameTileAttempts++;if(sameTileAttempts===1)return new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(Error('cancelled warm load')),{once:true}));return Promise.resolve(new Uint8Array([9]));});const staleSame=sameTile.prefetch('same-tile');await new Promise(resolve=>setTimeout(resolve,0));sameTile.setPlan([],true);const demandedSame=sameTile.get('same-tile');assert.equal((await demandedSame)[0],9,'fresh demand is not attached to a cancelled warm request');assert.equal(await staleSame,false);assert.equal(sameTileAttempts,2,'the cancelled tile immediately retries as demand');
+const rolling=createPrefetchCache(async key=>new Uint8Array([key]),{maxBytes:8,maxEntries:4,maxConcurrent:2});rolling.setPlan(['one','two','three']);await Promise.all(['one','two'].map((key,index)=>rolling.prefetch(key,index)));assert.ok(rolling.has('one')&&rolling.has('two'));rolling.setPlan(['three'],true);assert.equal(rolling.has('one'),false,'direction changes evict off-route warm buffers');assert.equal(await rolling.prefetch('three',0),true);assert.equal(rolling.has('three'),true);
+console.log('PASS: 14.4 km forward corridor, adaptive horizons, prioritized routes, stale-download cancellation and bounded multi-request preloading.');

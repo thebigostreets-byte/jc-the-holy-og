@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {createPopulation,identity} from '../npc-population.js';
+
+const data=new Map();
+const storage={getItem:key=>data.get(key)||null,setItem:(key,value)=>data.set(key,value)};
+let population=createPopulation(storage);
+const resident=population.forSlot(0,0,10);
+resident.alignmentScore=0;
+resident.courage=0;
+for(let i=0;i<4;i++)population.influence(resident,'jesus',true);
+assert.equal(population.influenceSummary().good,1);
+const changedBalance=population.cityBalance(50);
+assert(changedBalance>50);
+for(let i=0;i<600;i++)population.remember(identity(i),'heal');
+population.flush();
+population=createPopulation(storage);
+const restored=population.forSlot(0,0,10);
+assert.equal(restored.allegiance,'religious','allegiance survives short-term memory eviction');
+assert.equal(population.cityBalance(50),changedBalance);
+for(let i=0;i<12;i++)population.influence(restored,'satan',true);
+assert.deepEqual(population.influenceSummary(),{good:0,evil:1,neutral:0,tracked:1,capacity:50000});
+assert(population.cityBalance(50)<50);
+population.flush();
+assert.equal(createPopulation(storage).forSlot(0,0,10).allegiance,'satanic');
+
+const oldRecord=JSON.stringify({'7':{alignmentScore:4,memories:[],trust:0}});
+const oldData=new Map([['jc-census-v1',oldRecord]]);
+const oldStorage={getItem:key=>oldData.get(key)||null,setItem:(key,value)=>oldData.set(key,value)};
+const migrated=createPopulation(oldStorage);
+assert.equal(migrated.influenceSummary().good,1);
+migrated.flush();
+assert.equal(JSON.parse(oldData.get('jc-allegiance-v1'))['7'],4);
+
+const unavailable={getItem(){throw Error('unavailable');},setItem(){throw Error('quota');}};
+const safe=createPopulation(unavailable);
+const person=identity(8);
+safe.influence(person,'jesus',true);
+assert.doesNotThrow(()=>safe.flush());
+assert.equal(safe.influenceSummary().tracked,1);
+console.log('PASS persistent allegiance survives memory eviction, faction changes, migration and storage errors');

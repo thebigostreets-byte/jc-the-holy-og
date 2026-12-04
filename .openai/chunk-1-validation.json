@@ -1,0 +1,233 @@
+{
+  "chunk": 1,
+  "objective": "Recoverable bounded facade loading and CPU startup compatibility",
+  "rootCauses": [
+    "Rejected image promises remained cached permanently",
+    "Image callbacks survived timeout and could allocate orphan textures",
+    "Traffic GPU preparation ran against the CPU Canvas2D renderer",
+    "Vite imported a missing local asset middleware module"
+  ],
+  "implementation": [
+    "Shared image queue: maximum 2 active on constrained devices, 4 on desktop",
+    "One image-error retry; total existing 5/8-second deadline includes queue time",
+    "Rejected cache entries evicted; handlers detached; partial textures disposed on processing failure",
+    "CPU/software traffic skips GPU-only preparation and retains moving interactive vehicles",
+    "Local asset middleware restores built/packed/source precedence, safe path containment and correct transport"
+  ],
+  "files": [
+    "photo-facades.js",
+    "city-traffic.js",
+    "scripts/local-city-assets.mjs",
+    "tests/facade-load-recovery.mjs",
+    "tests/city-traffic.mjs",
+    "tests/mobile-startup.mjs",
+    "tests/control-upgrade.mjs",
+    "tests/cpu-cinematic.mjs"
+  ],
+  "validation": {
+    "focusedSuites": [
+      {
+        "test": "facade-load-recovery",
+        "passed": true
+      },
+      {
+        "test": "photo-facade-loading",
+        "passed": true
+      },
+      {
+        "test": "facade-texture-budget",
+        "passed": true
+      },
+      {
+        "test": "local-city-assets",
+        "passed": true
+      },
+      {
+        "test": "cpu-renderer",
+        "passed": true
+      },
+      {
+        "test": "cpu-cinematic",
+        "passed": true
+      },
+      {
+        "test": "city-traffic",
+        "passed": true
+      },
+      {
+        "test": "predictive-streaming",
+        "passed": true
+      },
+      {
+        "test": "buffer-demand-priority",
+        "passed": true
+      },
+      {
+        "test": "mobile-startup",
+        "passed": true
+      },
+      {
+        "test": "city-startup",
+        "passed": true
+      },
+      {
+        "test": "startup-preload",
+        "passed": true
+      },
+      {
+        "test": "startup-progress-ui",
+        "passed": true
+      },
+      {
+        "test": "background-startup",
+        "passed": true
+      },
+      {
+        "test": "webgl-fallback",
+        "passed": true
+      },
+      {
+        "test": "webgl2-startup",
+        "passed": true
+      },
+      {
+        "test": "render-lifecycle",
+        "passed": true
+      },
+      {
+        "test": "city-streaming",
+        "passed": false
+      },
+      {
+        "test": "city-load-budget",
+        "passed": false
+      },
+      {
+        "test": "city-facade-camera-priority",
+        "passed": true
+      },
+      {
+        "test": "city-facade-finish",
+        "passed": false
+      },
+      {
+        "test": "resort-street-entrances",
+        "passed": true
+      },
+      {
+        "test": "flight-state",
+        "passed": true
+      },
+      {
+        "test": "flight-input-latency",
+        "passed": true
+      },
+      {
+        "test": "frame-pacer",
+        "passed": true
+      },
+      {
+        "test": "control-upgrade",
+        "passed": true
+      },
+      {
+        "test": "standard-controller",
+        "passed": true
+      },
+      {
+        "test": "gesture-input",
+        "passed": true
+      },
+      {
+        "test": "gameplay-regressions",
+        "passed": true
+      },
+      {
+        "test": "npc-startup-order",
+        "passed": true
+      },
+      {
+        "test": "release-cache",
+        "passed": false
+      },
+      {
+        "test": "permanent-city",
+        "passed": true
+      },
+      {
+        "test": "device-worker",
+        "passed": false
+      }
+    ],
+    "passed": 28,
+    "total": 33,
+    "additionalPassed": [
+      "facade offline queue deadline and desktop four-request cap",
+      "flight-tuning",
+      "gameplay-regressions: 44 JC and 29 Satan handlers"
+    ],
+    "productionBuild": {
+      "passed": true,
+      "assetHashes": 7136,
+      "browserEntryPoints": 5,
+      "dependencyLinks": 195
+    },
+    "unchangedBaselineFailures": [
+      {
+        "test": "city-streaming",
+        "passed": false,
+        "message": "AssertionError [ERR_ASSERTION]: Skyneedle view \u00b7 S Las Vegas Blvd source road feature must be present"
+      },
+      {
+        "test": "city-load-budget",
+        "passed": false,
+        "message": "AssertionError [ERR_ASSERTION]: startup explicitly prepares the entire detailed world"
+      },
+      {
+        "test": "city-facade-finish",
+        "passed": false,
+        "message": "AssertionError [ERR_ASSERTION]: finish reuses the original photo sample"
+      },
+      {
+        "test": "release-cache",
+        "passed": false,
+        "message": "AssertionError [ERR_ASSERTION]: packed geometry preserves the original bytes"
+      },
+      {
+        "test": "device-worker",
+        "passed": false,
+        "message": "AssertionError [ERR_ASSERTION]: README.md"
+      },
+      {
+        "test": "performance-guardrails",
+        "passed": false,
+        "message": "AssertionError [ERR_ASSERTION]: streamed proxy budgets are explicit"
+      }
+    ],
+    "browser": {
+      "testedMode": "CPU Canvas2D fallback in managed Chrome",
+      "observed": [
+        "Title screen loads",
+        "Character selection reachable after shader guard",
+        "JC gameplay HUD and missions active",
+        "City geometry incomplete in rendered CPU view"
+      ],
+      "unverified": [
+        "GPU visual quality",
+        "physical Android/Safari/gamepad performance",
+        "FPS improvement",
+        "high-speed flight and whole-city completeness"
+      ]
+    }
+  },
+  "performance": {
+    "verified": "Deterministic peak active facade requests: 2 constrained, 4 desktop. Offline queue terminates within each existing total deadline.",
+    "deviceFrameTimes": "not measured"
+  },
+  "status": "RELEASE_BLOCKED; save candidate without deployment",
+  "nextPriority": "Resolve missing CPU city geometry and reconcile failed source-road, shader, residency and shard/cache release checks before publication",
+  "rollbackBase": {
+    "siteVersion": 454,
+    "commit": "eb3ebd2b7fee3cf709ac8dd081e78a640b962ec7"
+  }
+}

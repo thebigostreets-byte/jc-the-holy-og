@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import init from '../vendor/brotli/brotli_dec_wasm.js';
+import {decodeCityTile,isGlb} from '../city-tile-decoder.js';
+await init({module_or_path:await fs.readFile(new URL('../vendor/brotli/brotli_dec_wasm_bg.wasm',import.meta.url))});
+const source=await fs.readFile(new URL('../tiles/C15_R14.glb.br',import.meta.url));
+const decoded=await decodeCityTile(source);
+assert.ok(isGlb(decoded));assert.equal(new DataView(decoded.buffer,decoded.byteOffset).getUint32(8,true),decoded.length);
+assert.equal(await decodeCityTile(decoded),decoded);
+console.log('PASS: deployed Brotli city tile decodes in browser WASM; already decoded GLB is preserved.');

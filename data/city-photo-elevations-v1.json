@@ -1,0 +1,33 @@
+{
+  "asset_id": "city-photo-elevations",
+  "version": 1,
+  "source": {
+    "type": "generated",
+    "provider": "OpenAI Imagegen"
+  },
+  "dimensions_px": [
+    1536,
+    1024
+  ],
+  "layout": {
+    "columns": 3,
+    "rows": 2
+  },
+  "tags": [
+    "office-glass",
+    "concrete-apartment",
+    "brick-commercial",
+    "stucco-apartment",
+    "stone-retail",
+    "silver-hotel"
+  ],
+  "license": {
+    "status": "unverified"
+  },
+  "validation": {
+    "dimensions": "passed",
+    "visual": "six aligned elevation cells inspected; not surveyed building identity",
+    "game_render": "unverified"
+  },
+  "prompt": "Six straight-on, orthographic photorealistic Las Vegas facade crops in a 3-column, 2-row atlas: blue office curtain glass, beige concrete apartments, brick commercial, cream stucco apartments, stone retail, silver reflective hotel glass. Neutral daylight, material microdetail, no captions, signs, sky, ground or perspective."
+}

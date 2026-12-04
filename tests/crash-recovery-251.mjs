@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import vm from 'node:vm';
+import * as THREE from '../three.module.js';
+import {cloneBuildingMaterial} from '../map-materials.js';
+import {blenderFacadeGlow,blenderFacadeTint,setBlenderSurfaceLighting} from '../blender-realism.js';
+import {createWorkBudget} from '../frame-work.js';
+const player=await fs.readFile(new URL('../jc-map-game.js',import.meta.url),'utf8');
+const building=new THREE.Group();building.userData.buildingId='NGA14-test';
+const mesh=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({emissive:0xffffff,emissiveIntensity:.75}));mesh.userData.jcLandmarkDetail='test';mesh.material.userData.jcBuildingId=building.userData.buildingId;building.add(mesh);
+const ctx=vm.createContext({game:{buildings:new Map([['test',building]]),edits:new Map(),setProxyNightMode(){}},buildingNightMode:true,redeemedBuildings:new Set(),cloneBuildingMaterial,blenderFacadeGlow,blenderFacadeTint,setBlenderSurfaceLighting});
+vm.runInContext(player.slice(player.indexOf('function applyBuildingTheme('),player.indexOf('function restoredMap(')),ctx);
+for(let i=0;i<10;i++){ctx.setBuildingNightMode(false);assert.equal(mesh.material.emissiveIntensity,0);ctx.setBuildingNightMode(true);assert.equal(mesh.material.emissiveIntensity,.75);}
+assert.doesNotThrow(()=>ctx.applyBuildingTheme(building,'test'));
+const engine=await fs.readFile(new URL('../map-engine-mobile.js',import.meta.url),'utf8');
+assert.match(engine,/const raw=await bytes\(s\.uri\);if\(req!==desiredRequest\)break;bufferFollowing/,'a tile rerouted during download is discarded before CPU-heavy GLB parsing');
+const old=new THREE.Group(),kept=new THREE.Group();const loaded=new Map([['old',old],['keep',kept]]),events=[];
+const sections=[{id:'keep',column:0,row:0,uri:'keep.glb'},{id:'new',column:1,row:0,uri:'new.glb'}];
+const context=vm.createContext({createWorkBudget,lowGpu:false,terrainSampler:()=>null,attachPersistentGroundFor(){},CustomEvent:class{},allTilesTogether:false,desiredRequest:0,loadQueue:Promise.resolve(),streamRadius:1,loading:false,byId:new Map(sections.map(s=>[s.id,s])),sections,available:()=>true,lastWanted:'',current:'',mobileMap:false,loaded,world:{add(){}},cityProxyLayer:{setDetailed(){}},prefetchedBytes:{setPlan(){},has(){return false;},prefetch(){}},pinnedTileUris:new Set(),tileRevision:0,buildings:new Map(),edits:new Map(),retryAt:0,window:{dispatchEvent(){},addEventListener(){}},Event:class{},PACKAGED_CITY_TILE_IDS:new Set(['keep','new']),$:()=>({style:{}}),status(){},view(){},async ensureContext(){},bufferFollowing(){},removeTile(id){events.push('remove:'+id);loaded.delete(id);},async bytes(name){events.push('load:'+name);assert.equal(loaded.has('old'),false,'obsolete detail released before download and parse');assert.equal(loaded.has('keep'),true,'overlapping tile retained');return new Uint8Array();},async parseGLB(){return new THREE.Group();},setAppearance(){},destroy(){},updateBuildingList(){},setTimeout:f=>f(),performance:{now:()=>0},streamFailureState:()=>({retryAt:0,lastWanted:''})});
+vm.runInContext(engine.slice(engine.indexOf('function loadArea('),engine.indexOf('function movement(')),context);
+await context.loadArea('keep',1,false);assert.deepEqual(events,['remove:old','load:new.glb']);assert.equal(loaded.size,2);
+console.log('PASS: actual day/night traversal skips containers; repeat switching preserves emission; streaming frees obsolete tiles before new allocation and preserves overlap.');

@@ -1,10 +1,1 @@
-let decoder;
-export function isGlb(bytes){return bytes.length>=12&&bytes[0]===103&&bytes[1]===108&&bytes[2]===84&&bytes[3]===70;}
-export async function decodeCityTile(bytes){
- if(isGlb(bytes))return bytes;
- decoder??=import('./vendor/brotli/brotli_dec_wasm.js').then(async module=>{await module.default();return module;});
- let decoded;
- try{decoded=(await decoder).decompress(bytes);}catch(error){throw new Error('City tile decoding failed: '+error.message);}
- if(!isGlb(decoded))throw new Error('City tile response is not valid 3D data.');
- return decoded;
-}
+var w=Object.defineProperty;var l=(e,r)=>w(e,"name",{value:r,configurable:!0});let d;export function isGlb(e){return e.length>=12&&e[0]===103&&e[1]===108&&e[2]===84&&e[3]===70}l(isGlb,"isGlb");export async function decodeCityTileLocally(e){if(isGlb(e))return e;if(!d){const t=import("./vendor/brotli/brotli_dec_wasm.js").then(async o=>(await o.default(),o));d=t,t.catch(()=>{d===t&&(d=null)})}let r;try{r=(await d).decompress(e)}catch(t){throw new Error("City tile decoding failed: "+t.message)}if(!isGlb(r))throw new Error("City tile response is not valid 3D data.");return r}l(decodeCityTileLocally,"decodeCityTileLocally");let i,u=!1,p=0,s;const c=new Map;function a(e){i?.terminate(),i=null,clearTimeout(s);for(const r of c.values())clearTimeout(r.timer),r.reject(e);c.clear()}l(a,"stopWorker");export async function decodeCityTile(e){if(isGlb(e))return e;if(typeof Worker>"u"||u)return decodeCityTileLocally(e);try{clearTimeout(s),i||(i=new Worker(new URL("./city-tile-decode-worker.js",import.meta.url),{type:"module"}),i.onmessage=({data:o})=>{const n=c.get(o.id);n&&(c.delete(o.id),clearTimeout(n.timer),o.error?n.reject(Error(o.error)):n.resolve(o.bytes),c.size||(s=setTimeout(()=>a(Error("Decoder idle")),1e4)))},i.onerror=i.onmessageerror=()=>{u=!0,a(Error("Tile decode worker unavailable"))});const r=e.slice(),t=p++;return await new Promise((o,n)=>{const f=setTimeout(()=>{u=!0,a(Error("Tile decode worker timed out"))},3e4);c.set(t,{resolve:o,reject:n,timer:f});try{i.postMessage({id:t,bytes:r},[r.buffer])}catch(m){u=!0,a(m)}})}catch{return decodeCityTileLocally(e)}}l(decodeCityTile,"decodeCityTile");

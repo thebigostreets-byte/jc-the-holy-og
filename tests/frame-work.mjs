@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {createWorkBudget,setTextIfChanged} from '../frame-work.js';
+let time=0,yields=0;
+const checkpoint=createWorkBudget({now:()=>time,yieldTask:async()=>{yields++;},items:16,milliseconds:4});
+for(let i=0;i<160;i++)await checkpoint();assert.equal(yields,10,'even cheap construction yields every 16 materials');
+time=5;await checkpoint();assert.equal(yields,11,'elapsed CPU budget also yields');
+let text='',writes=0;const node={get textContent(){return text;},set textContent(value){text=value;writes++;}};
+for(let i=0;i<600;i++)setTextIfChanged(node,'100');assert.equal(writes,1,'600 identical readings cause one DOM write');
+setTextIfChanged(node,'99');assert.equal(writes,2,'changed reading stays responsive');
+console.log('PASS: bounded material scheduling and 600 identical HUD updates reduced to one write (unit checks, not FPS measurements).');

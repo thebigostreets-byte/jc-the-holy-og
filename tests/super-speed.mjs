@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {flightSpeedForInput} from '../jc-character-pose.js';
+import {prioritizedTilePlan} from '../predictive-streaming.js';
+const game=readFileSync('jc-map-game.js','utf8');
+const match=game.match(/flightSpeedForInput\(inputStrength,boost,braking,(diving\?42:boost\?(\d+):flightCruiseSpeed)\)/);
+assert(match,'boost must feed its own base speed into actual flight throttle');
+const boosted=Number(match[2]);assert.equal(flightSpeedForInput(1,true,false,boosted),1800);assert.equal(flightSpeedForInput(.5,true,false,boosted),900);assert.equal(flightSpeedForInput(1,true,true,boosted),0);
+assert.equal(flightSpeedForInput(1,false,false,75),75,'ordinary flight unchanged');
+assert(game.includes('sprint?60:4.8'));assert(game.includes('sprint ? -8'));assert(game.includes('data-move="Shift"'));assert(game.includes('braking?(flying?4800:240)'));
+const sections=Array.from({length:25},(_,i)=>({id:String(i),column:i%5,row:Math.floor(i/5)}));
+const fast=prioritizedTilePlan(sections,'12',['13','14','19'],1,5,{fast:true});assert.deepEqual(fast.slice(0,4),['12','13','14','19'],'flight corridor precedes unused side streets');
+const regular=prioritizedTilePlan(sections,'12',['14'],1,5);assert.equal(regular[0],'12');assert(!regular.slice(0,2).includes('14'),'ordinary neighborhood ordering remains intact');
+assert(readFileSync('map-engine-mobile.js','utf8').includes('window.JC_HYPERFLIGHT?120:400'));
+console.log('PASS actual boost throttle wiring, analog control, brakes, 60 m/s ground super-run, touch control and fast-route prefetch priority.');

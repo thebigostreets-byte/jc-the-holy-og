@@ -1,0 +1,9 @@
+# Physical resort lighting identities
+
+Each of the 17 fictional resorts defines its own light color and fitting pattern in `vegas-resort-profiles.js`. The three shared building families have different installations: Prism City's vertical fins differ from Azure Crest's doubled crown, and Gilded Horizon's double crown differs from its northern tower's vertical edge blades. The former miniature city of spired skyscrapers is now a broad five-wing casino campus with stepped illuminated cornices.
+
+Light fittings are actual narrow 3D boxes and circular rings on the resort geometry. They merge into one dedicated emissive material bucket per resort. Bronze structural ribs, lattice beams, handles and columns keep their reflective metal material and zero emission. This adds at most one merged draw per venue; the headless no-sign architecture limit rises from eight to nine material buckets for this deliberate separation. There are no per-fitting point lights, transparent glow planes or per-fitting draw calls.
+
+`setVegasResortNightMode` reads metadata from materials. Both the permanent skyline and installed detailed geometry receive the same day/night state. The paced skyline update also corrects newly streamed detailed buildings. Neon retains a faint daylight fitting response; facade window emission turns off in daylight. Cove fixtures and entrance signs have their own low daytime response.
+
+`tests/resort-neon-identities.mjs` exercises all 17 physical models, dedicated material separation, unique signatures, skyline fitting height, triangle limits and transitions on fallback, installed and late-streamed architecture. Browser rendering and device performance still require the integrated checkpoint audit. Emissive fittings participate in the existing reflection systems; they do not add global illumination or simulate bounced light.

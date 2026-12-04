@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../three.module.js',import.meta.url),'utf8');
+const start=source.indexOf('this.compileAsync = function (');
+const end=source.indexOf('// Animation Loop',start);
+assert(start>=0&&end>start);
+let queued=[],ready=false,propertiesValue={currentProgram:{isReady:()=>ready}};
+const context={properties:{get:()=>propertiesValue},extensions:{get:()=>({})},setTimeout:fn=>queued.push(fn),Promise};
+const renderer={compile:()=>new Set([{}])};
+vm.runInNewContext('(function(){'+source.slice(start,end)+'})',context).call(renderer);
+const scene={};let settled=false;const promise=renderer.compileAsync(scene,{}).then(result=>{settled=true;return result;});
+assert.equal(queued.length,1);propertiesValue={};queued.shift()();assert.equal(await promise,scene);assert.equal(settled,true);
+propertiesValue={currentProgram:{isReady:()=>ready}};queued=[];const pending=renderer.compileAsync(scene,{});assert.equal(queued.length,1);ready=true;queued.shift()();assert.equal(await pending,scene);
+console.log('PASS shader compile completes after material disposal and waits for active programs');

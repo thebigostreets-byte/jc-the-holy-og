@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {classifyGesture,gestureAbility} from '../jc-gesture-input.js';
+
+assert.equal(classifyGesture(0,-90,140).direction,'up');
+assert.equal(classifyGesture(100,2,140).type,'swipe');
+assert.equal(classifyGesture(4,3,600).type,'hold');
+assert.equal(classifyGesture(4,3,200).type,'tap');
+assert.equal(classifyGesture(22,4,200).type,'cancel');
+assert.equal(classifyGesture(120,0,110).style,'flick');
+const arc=classifyGesture(100,0,350,{points:[{x:0,y:0},{x:30,y:40},{x:70,y:40},{x:100,y:0}]});
+assert.equal(arc.style,'arc');
+const circle=classifyGesture(0,0,700,{points:[{x:0,y:0},{x:50,y:0},{x:50,y:50},{x:0,y:50},{x:-50,y:0},{x:0,y:0}]});
+assert.equal(circle.direction,'circle');
+assert.equal(gestureAbility(classifyGesture(0,-100,300,{fingers:2}),'light-pulse'),'divine-beam');
+assert.equal(gestureAbility(circle,'light-pulse'),'vortex');
+assert.equal(gestureAbility({...circle,fingers:2},'light-pulse'),'singularity');
+const publicAssets=JSON.parse(await readFile('scripts/public-assets.json','utf8'));
+assert(publicAssets.includes('jc-gesture-input.js'),'live game gesture module must be packaged for the browser');
+console.log('PASS: eight-way swipe, tap, hold, and cancel recognition');

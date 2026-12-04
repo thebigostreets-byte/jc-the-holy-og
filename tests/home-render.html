@@ -1,0 +1,32 @@
+<!doctype html><html><meta charset="utf-8"><title>Home frontage render check</title><style>body{margin:0;background:#c4d5df}canvas{display:block}</style>
+<script>
+window.renderCheck={ready:false,errors:[]};const originalError=console.error;console.error=(...args)=>{window.renderCheck.errors.push(args.map(String).join(' '));originalError(...args)};
+addEventListener('error',event=>window.renderCheck.errors.push(event.message));
+</script><script type="module">
+import * as THREE from '../three.module.js';
+import {homeWallFront,homeWallAttributes,installHomeFacade} from '../home-frontage.js';
+import {buildingSurface,installFacadeVariation} from '../physical-building-materials.js';
+import {loadPhotoFacades} from '../photo-facades.js';
+import {createSkinAtlas} from '../building-skin-library.js';
+import {createTileProxy} from '../city-proxy-tiles.js';
+try{
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(1000,650);renderer.setPixelRatio(1);document.body.append(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#c4d5df');scene.add(new THREE.HemisphereLight('#ffffff','#8a7562',2));
+const sun=new THREE.DirectionalLight('#fff3dd',2.4);sun.position.set(15,30,18);scene.add(sun);
+const camera=new THREE.PerspectiveCamera(48,1000/650,.1,200);camera.position.set(32,18,36);camera.lookAt(3,2,0);
+const canvas=document.createElement('canvas');canvas.width=canvas.height=4;const ctx=canvas.getContext('2d');ctx.fillStyle='#c3b6a2';ctx.fillRect(0,0,4,4);ctx.fillStyle='#b6a695';ctx.fillRect(0,0,2,2);ctx.fillRect(2,2,2,2);const physical=new THREE.CanvasTexture(canvas);physical.colorSpace=THREE.SRGBColorSpace;physical.wrapS=physical.wrapT=THREE.RepeatWrapping;physical.needsUpdate=true;
+const homes=await loadPhotoFacades('/facades/residential-cutout-v2.webp'),surface=buildingSurface('test-home',5,[],[physical,physical,physical,physical],null,{homes},'check',{width:12,depth:9});
+const geometry=new THREE.BoxGeometry(12,5,9).translate(0,2.5,0),roadAt=(x,z)=>({point:{x,z:22}}),front=homeWallFront(geometry,{x:0,z:0},roadAt),attrs=homeWallAttributes(geometry,front);
+geometry.setAttribute('uv',new THREE.BufferAttribute(attrs.uv,2));geometry.setAttribute('jcHomeFront',new THREE.BufferAttribute(attrs.mask,1));geometry.setAttribute('jcHomeSideUv',new THREE.BufferAttribute(attrs.sideUv,2));
+const material=new THREE.MeshStandardMaterial({map:surface.map,roughness:.9});installFacadeVariation(material,surface);installHomeFacade(material,physical);
+const near=new THREE.Mesh(geometry,material);near.position.x=-8;scene.add(near);
+const atlas=createSkinAtlas([...homes,physical]);
+const gltf={nodes:[{name:'test-home',translation:[0,0,0],extras:{buildingId:'test-home',heightMetres:5,collider:{min:[-6,0,-4.5],max:[6,5,4.5]}}}]};
+const proxy=createTileProxy(THREE,{id:'fixture',column:0,row:0,bounds:[0,0,1000,1000]},[0,0],gltf,{photos:[],physical:[physical,physical,physical,physical],generated:{homes},atlas,homeRoadAt:roadAt});proxy.position.x=10;scene.add(proxy);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,65),new THREE.MeshStandardMaterial({color:'#b8a78b',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.03;scene.add(ground);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(90,7),new THREE.MeshStandardMaterial({color:'#54575a',roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(0,.01,22);scene.add(road);
+renderer.compile(scene,camera);renderer.render(scene,camera);
+const context=renderer.getContext(),debug=context.getExtension('WEBGL_debug_renderer_info');
+window.renderCheck={...window.renderCheck,ready:true,renderer:debug?context.getParameter(debug.UNMASKED_RENDERER_WEBGL):context.getParameter(context.RENDERER),webglVersion:context.getParameter(context.VERSION),glError:context.getError(),programs:renderer.info.programs.map(p=>({runnable:p.diagnostics?.runnable!==false})),renderCalls:renderer.info.render.calls,frontNormal:{x:front.x,z:front.z},scope:'Synthetic regression scene using existing house artwork; not district visual acceptance or target-device benchmark'};
+}catch(error){window.renderCheck.errors.push(error.stack||String(error));window.renderCheck.ready=true;}
+</script></html>

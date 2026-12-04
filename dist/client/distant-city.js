@@ -1,37 +1,5 @@
-import * as THREE from './three.module.js';
-export function tilePlacement(section,origin,bounds){
- const [west,south,east,north]=section.bounds;
- return {x:(west+east)/2-origin[0],z:origin[1]-(south+north)/2,u:(west-bounds[0])/(bounds[2]-bounds[0]),v:(south-bounds[1])/(bounds[3]-bounds[1])};
-}
-export function createDistantCity(game){
- const root=new THREE.Group();root.name='Georeferenced Las Vegas satellite preview';game.scene.add(root);
- const loader=new THREE.TextureLoader(),overview=loader.load('./assets/overview.jpg');overview.colorSpace=THREE.SRGBColorSpace;
- const geometry=new THREE.PlaneGeometry(1000,1000),cells=new Float32Array(game.sections.length*2);
- // One atlas coordinate per instance; the initial update must never dereference
- // an absent geometry attribute before the first city frame.
- geometry.setAttribute('cityCell',new THREE.InstancedBufferAttribute(cells,2));
- const nightMix={value:0};
- const material=new THREE.MeshBasicMaterial({map:overview,depthWrite:false,polygonOffset:true,polygonOffsetFactor:2});
- material.onBeforeCompile=shader=>{
-  shader.uniforms.cityNightMix=nightMix;
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float cityNightMix;');
-  shader.vertexShader=shader.vertexShader
-    .replace('#include <common>','#include <common>\nattribute vec2 cityCell;')
-    .replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv=cityCell+vMapUv/35.0;\n#endif');
-const nightFragment=['#include <map_fragment>','float lum=dot(diffuseColor.rgb,vec3(.299,.587,.114));','float n=fract(sin(dot(floor(vMapUv*vec2(1400.0)),vec2(127.1,311.7)))*43758.5453);','vec3 dark=vec3(.012,.022,.052)+diffuseColor.rgb*vec3(.065,.095,.15);','vec3 lights=vec3(1.0,.58,.27)*smoothstep(.20,.62,lum)*step(.988,n)*.8;','diffuseColor.rgb=mix(diffuseColor.rgb,dark+lights,cityNightMix);'].join('\n');shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',nightFragment);};
- material.customProgramCacheKey=()=> 'city-night-atlas-v1';
-
- const tiles=new THREE.InstancedMesh(geometry,material,game.sections.length);tiles.name='Actual satellite locations';tiles.frustumCulled=false;root.add(tiles);
- const highDetail=new Map(),detailIds=['C14_R13','C14_R14','C14_R15','C15_R13','C15_R14','C15_R15','C16_R13','C16_R14','C16_R15','C15_R21','C21_R21'];
- for(const id of detailIds){const section=game.sections.find(s=>s.id===id);if(!section)continue;const p=tilePlacement(section,game.origin,game.cityBounds),texture=loader.load(`./assets/imagery/${id}.jpg`);texture.colorSpace=THREE.SRGBColorSpace;
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.MeshBasicMaterial({map:texture,depthWrite:false}));mesh.position.set(p.x,131.1,p.z);mesh.rotation.x=-Math.PI/2;root.add(mesh);highDetail.set(id,mesh);
- }
- const dummy=new THREE.Object3D();let revision=-1;
- function update(){const next=game.tileRevision();if(next===revision)return;revision=next;
-  game.sections.forEach((section,i)=>{const p=tilePlacement(section,game.origin,game.cityBounds);cells[i*2]=p.u;cells[i*2+1]=p.v;
-   dummy.position.set(p.x,131,p.z);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.setScalar(game.loaded.has(section.id)||highDetail.has(section.id)?0:1);dummy.updateMatrix();tiles.setMatrixAt(i,dummy.matrix);
-  });tiles.instanceMatrix.needsUpdate=true;geometry.attributes.cityCell.needsUpdate=true;
-  for(const [id,mesh]of highDetail)mesh.visible=!game.loaded.has(id);
- }
- update();return {update,setNight(value){nightMix.value=value?1:0;},dispose(){game.scene.remove(root);root.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});}};
-}
+var x=Object.defineProperty;var d=(e,n)=>x(e,"name",{value:n,configurable:!0});import*as a from"./three.module.js";import{overviewTerrainGeometry as T}from"./overview-terrain.js";export function tilePlacement(e,n,r){const[s,t,c,i]=e.bounds;return{x:(s+c)/2-n[0],z:n[1]-(t+i)/2,u:(s-r[0])/(r[2]-r[0]),v:(t-r[1])/(r[3]-r[1])}}d(tilePlacement,"tilePlacement");export function createDistantCity(e){const n=new a.Group;n.name="Procedural Las Vegas ground",e.scene.add(n);const r=e.cityBounds||[0,0,35e3,35e3],s=e.overviewTerrain?T(e.overviewTerrain,{width:r[2]-r[0],depth:r[3]-r[1],step:e.lowGpu||e.mobileMap?2:1}):new a.PlaneGeometry(r[2]-r[0],r[3]-r[1],1,1),t=new a.MeshStandardMaterial({color:"#6f6452",roughness:1,metalness:0,fog:!0,depthWrite:!0,polygonOffset:!0,polygonOffsetFactor:2}),c=new Uint8Array(1225),i=new a.DataTexture(c,35,35,a.RedFormat);i.minFilter=i.magFilter=a.NearestFilter,i.generateMipmaps=!1,i.needsUpdate=!0,t.onBeforeCompile=o=>{o.uniforms.jcTerrainCoverage={value:i},o.vertexShader=o.vertexShader.replace("#include <common>",`#include <common>
+varying vec2 jcOverviewUv;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+jcOverviewUv=uv;`),o.fragmentShader=o.fragmentShader.replace("#include <common>",`#include <common>
+varying vec2 jcOverviewUv;uniform sampler2D jcTerrainCoverage;`).replace("#include <clipping_planes_fragment>",`#include <clipping_planes_fragment>
+if(texture2D(jcTerrainCoverage,jcOverviewUv).r>.5)discard;`)},t.customProgramCacheKey=()=>"jc-terrain-coverage-343";const v=new a.Mesh(s,t);v.name="Elevation matched city overview",v.userData.jcTerrainCoverage=i,e.overviewTerrain||(v.position.set(0,130.5,0),v.rotation.x=-Math.PI/2),n.add(v);let u=-1,f=!1,l=!1;const y=new a.TextureLoader().load("./assets/overview.jpg",o=>{if(f){o.dispose();return}o.colorSpace=a.SRGBColorSpace,o.anisotropy=1,t.map=o,t.color.set(16777215),t.needsUpdate=!0},void 0,o=>{e.overviewError=o?.message||"City overview could not load"});function m(o=0){const w=e.tileRevision(),g=o>(l?280:320);if(!(w===u&&g===l)){if(u=w,l=g,c.fill(0),!l)for(const h of e.persistentAerial?.entries.keys()||[]){const p=/^C(\d+)_R(\d+)$/.exec(h);p&&(c[Number(p[2])*35+Number(p[1])]=255)}i.needsUpdate=!0}}return d(m,"update"),m(),{update:m,root:n,dispose(){f=!0,e.scene.remove(n),y.dispose(),i.dispose(),s.dispose(),t.dispose()}}}d(createDistantCity,"createDistantCity");

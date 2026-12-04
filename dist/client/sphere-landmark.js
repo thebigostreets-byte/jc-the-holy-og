@@ -1,0 +1,1 @@
+export const SPHERE_LANDMARK=Object.freeze({easting:665403.245,northing:3998955624e-3,longitude:-115.162069,latitude:36.1212,tile:"C16_R15",foundation:133,radius:78.6384,verticalRadius:55.778400000000005,podiumWidth:125,podiumHeight:8});

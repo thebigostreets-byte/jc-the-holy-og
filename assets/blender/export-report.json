@@ -1,0 +1,11 @@
+{
+  "scene": "E:\\Codex\\jc-blender-world\\JC_Strip_Generated_Skin.blend",
+  "tile": "C15_R14",
+  "buildings": 616,
+  "blenderTriangles": {
+    "walls": 23743,
+    "roofs": 10605
+  },
+  "bytes": 7233172,
+  "preserved": "Original building IDs, collider metadata, node translations and ground"
+}

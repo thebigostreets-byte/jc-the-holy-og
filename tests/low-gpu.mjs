@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import * as THREE from '../three.module.js';
+import {graphicsProfile} from '../hd-quality.js';
+import {decodeWholeCity,createWholeCity} from '../whole-city.js';
+import {selectCityRepresentatives,createLowGpuLod} from '../low-gpu.js';
+import {resolveNpcCount} from '../jc-npcs.js';
+assert.equal(resolveNpcCount(72),72,'integrated graphics can honor the low-detail crowd budget on desktop');
+assert.equal(resolveNpcCount(120,{mobile:true}),120,'mobile crowd budget is not raised to the previous floor');
+assert.equal(resolveNpcCount(260),260,'balanced desktop keeps the requested lighter crowd');
+assert.equal(resolveNpcCount(420),420,'explicit high-detail crowd remains available');
+assert.equal(resolveNpcCount(900),625,'NPC atlas capacity still caps oversized crowds');
+const profile=graphicsProfile({quality:'integrated',dpr:2,width:1920,height:1080});assert.ok(1920*1080*profile.initialDpr**2<=320001);assert.equal(profile.textureSize,512);assert.equal(profile.anisotropy,1);assert.ok(profile.minimumDpr<=profile.maximumDpr);
+const bytes=new Uint8Array(gunzipSync(readFileSync('data/whole-city-v1.bin.gz'))),data=decodeWholeCity(bytes),indices=selectCityRepresentatives(data,6000);assert.equal(indices.length,6000);assert.equal(new Set(indices).size,6000);
+const tiles=ids=>new Set(ids.map(i=>`${data.view.getFloat32(24+i*32+24,true)}:${data.view.getFloat32(24+i*32+28,true)}`));assert.deepEqual(tiles(indices),tiles(Array.from({length:data.count},(_,i)=>i)),'reduced skyline retains every occupied geographic tile');
+const game={lowGpu:true,scene:new THREE.Scene(),loaded:new Map(),proxyCoverage:()=>[],skyViewActive:false};let cutoutRequests=0;
+const atlas=new THREE.Texture();atlas.userData.jcCityImageLoaded=true;
+const layer=await createWholeCity(game,async()=>bytes,async()=>atlas,async()=>{cutoutRequests++;return new THREE.Texture();});assert.equal(game.scene.children[0].count,6000);assert.equal(game.scene.children[1].visible,false);assert.equal(cutoutRequests,0);assert.equal(layer.stats().drawBatches,1);assert.ok(game.scene.children[0].boundingSphere.radius>17000);layer.dispose();
+const buildings=new Map();for(let i=0;i<100;i++){const object=new THREE.Group();object.userData={buildingId:String(i),collider:{min:[-1,0,-1],max:[1,4,1]}};object.position.set(i,0,0);buildings.set(String(i),object);}
+const chunks=new Map(),edits=new Map();let hidden;
+const lod=createLowGpuLod({buildings,chunks,edits,controls:{target:new THREE.Vector3()},tileRevision:()=>0,setProxyDetailBuildings:ids=>hidden=new Set(ids)},{limit:8,distance:30,landmarkLimit:2});
+lod.update(0);assert.equal(lod.stats().visibleDetailBuildings,8);assert.equal(hidden.size,8);assert.equal(buildings.size,100,'collision and mission objects retained');assert.equal(buildings.get('99').visible,false);
+chunks.set('0',{});lod.update(251);assert.equal(buildings.get('0').visible,false,'destroyed objects never become visible again');assert.equal(lod.stats().visibleDetailBuildings,8);
+lod.dispose();assert.equal(buildings.get('0').visible,false);assert.equal(buildings.get('99').visible,true);
+const player=readFileSync('jc-map-game.js','utf8');assert.match(player,/createCinematicLook\(game,coarseDevice\|\|lowGraphics\|\|!!game\.renderer\.isCPURenderer,\{lowGpu:lowGraphics\|\|!!game\.renderer\.isCPURenderer\}\)/);assert.match(player,/const crowdSize=lowGraphics\?72:coarseDevice\?120:/,'crowd size respects the low-power and mobile budgets');assert.match(player,/\['4k','hd'\]\.includes\(graphicsQuality\)\?420:260/,'balanced systems use a lighter default crowd while explicit high quality keeps extra density');
+console.log('PASS low GPU: pixel budget, 512px textures, complete geographic coverage with 6,000 representatives, single city batch, no cutout load, bounded detail, collision retention and destruction safety');

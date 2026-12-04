@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import * as THREE from '../three.module.js';
+import {isLiveWeaponTarget,resolveWeaponAim,writeWeaponTargetPoint} from '../weapon-aim.js';
+import {pickWeaponImpact} from '../mouse-game-controls.js';
+import {createShotBroadphase} from '../weapon-impacts.js';
+const vector=()=>({x:0,y:0,z:0}),out={origin:vector(),direction:vector(),point:vector()};
+const enemy={position:{x:5,y:1.55,z:-8},health:100};
+const input={origin:{x:.4,y:1.4,z:-.2},cameraOrigin:{x:0,y:3,z:5},cameraDirection:{x:0,y:0,z:-1},lockedEnemy:enemy};
+assert.equal(resolveWeaponAim(input,out),out);
+assert.deepEqual(out.point,enemy.position,'aim uses actual NPC center, without .8 upward miss');
+assert.equal(pickWeaponImpact({candidates:[enemy],origin:out.origin,direction:out.direction})?.npc,enemy,'offset muzzle converges on off-axis lock');
+enemy.position.x=-4;enemy.position.y=5;resolveWeaponAim(input,out);
+assert.deepEqual(out.point,enemy.position,'moving elevated target center is refreshed');
+assert.equal(pickWeaponImpact({candidates:[enemy],origin:out.origin,direction:out.direction})?.npc,enemy);
+for(const invalid of [{...enemy,health:0},{...enemy,collapse:{}},{...enemy,disposed:true},{...enemy,position:{x:NaN,y:0,z:0}}]){
+ assert.equal(isLiveWeaponTarget(invalid),false);assert.equal(writeWeaponTargetPoint(invalid,vector()),false);
+ assert.equal(resolveWeaponAim({...input,lockedEnemy:invalid},out).locked,false);
+}
+assert.equal(resolveWeaponAim({...input,lockedEnemy:{...enemy,position:{x:300,y:0,z:0}}},out).locked,false);
+resolveWeaponAim({...input,origin:enemy.position},out);
+assert.equal(out.locked,false,'coincident origin falls back');assert.ok(Math.abs(Math.hypot(out.direction.x,out.direction.y,out.direction.z)-1)<1e-9);
+resolveWeaponAim({cameraDirection:vector()},out);assert.deepEqual(out.direction,{x:0,y:0,z:-1});
+const a={position:{x:0,y:1.55,z:-5},hitRadius:1},b={position:{x:0,y:1.55,z:-5.2},hitRadius:2};
+const ray={origin:{x:0,y:1.55,z:0},direction:{x:0,y:0,z:-7}};
+const hit=pickWeaponImpact({...ray,candidates:[a,b]});assert.equal(hit.npc,b);assert.ok(Math.abs(hit.distance-3.2)<1e-9,'nearest sphere surface, not center, wins');
+assert.equal(pickWeaponImpact({...ray,candidates:[{...a,health:0}]}),null);
+assert.equal(pickWeaponImpact({...ray,direction:vector(),candidates:[a]}),null);
+assert.equal(pickWeaponImpact({...ray,origin:{x:NaN,y:0,z:0},candidates:[a]}),null);
+assert.equal(pickWeaponImpact({...ray,maxDistance:2,candidates:[a]}),null);
+assert.equal(pickWeaponImpact({...ray,origin:a.position,candidates:[a]})?.distance,0);
+const cover=new THREE.Object3D(),scene=new THREE.Scene();scene.add(cover);
+const query=createShotBroadphase(()=>[{ob:cover,box:new THREE.Box3(new THREE.Vector3(-1,0,-2),new THREE.Vector3(1,3,-1))}]);
+query(new THREE.Vector3(0,1,-1.5),new THREE.Vector3(0,0,-1),105);assert.equal(query.originBlocker,cover,'muzzle inside cover reports immediate blocking');
+query(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,-1),105);assert.equal(query.originBlocker,null,'cover state resets for next shot');
+console.log('PASS: live target/muzzle convergence, elevation and movement, invalid aim, nearest sphere surface, range and muzzle inside cover.');

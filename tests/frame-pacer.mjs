@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {createFramePacer} from '../frame-pacer.js';
+const pacer=createFramePacer();
+assert.equal(pacer.ready(0,33),true,'the first frame is immediate');
+let renders=1;for(let at=16;at<=1000;at+=16)if(pacer.ready(at,33))renders++;
+assert.ok(renders>=29&&renders<=31,`a 30 FPS budget yields approximately 30 frames (got ${renders})`);
+assert.equal(pacer.ready(1001,16),true,'raising the target frame rate takes effect immediately');
+assert.equal(pacer.ready(1010,16),false,'frames remain paced at the new target');
+assert.equal(pacer.ready(1017,16),true);
+pacer.reset();assert.equal(pacer.ready(2,1000),true,'visibility recovery renders immediately');
+console.log('PASS: render pacing honors dynamic frame budgets and resumes immediately.');

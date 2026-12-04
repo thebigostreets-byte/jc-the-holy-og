@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {createStandardController} from '../standard-controller.js';
+import {createDivineDriveState,stepDivineDrive,activateDivineShield,toggleDivineHover} from '../divine-driving.js';
+const source=readFileSync('jc-map-game.js','utf8');
+const classes=()=>{const values=new Set();return {contains:s=>values.has(s),add:s=>values.add(s),remove:(...items)=>items.forEach(s=>values.delete(s))};};
+const pad={index:0,id:'DualSense',connected:true,axes:[0,0,0,0],buttons:Array.from({length:18},()=>({pressed:false,value:0}))};
+const wheel={classList:classes()},weaponWheel={classList:classes()},settingsPanel={classList:classes()};
+let shots=0,flight=0,targets=0;
+const powers=[];
+const c=vm.createContext({navigator:{getGamepads:()=>[pad]},standardController:createStandardController(),isN64Pad:()=>false,padAiming:false,padKeys:new Set(),characterPicker:{hidden:true},playing:true,drivingCar:true,game:{skyViewActive:false},conversation:{isOpen:false,close(){}},wheel,weaponWheel,settingsPanel,document:{activeElement:null},flying:false,carPower:a=>powers.push(a),fireSelectedWeapon:()=>shots++,cycleEnemyTarget:()=>targets++,cast:()=>flight++,toggleCar(){},refreshWeaponWheel(){},setSettingsOpen(){},skyButton:{click(){}},performance:{now:()=>1000}});
+vm.runInContext(source.slice(source.indexOf('function pollController(now){'),source.indexOf('\nfunction frameStep(now)')),c);
+const button=(i,on)=>pad.buttons[i]={pressed:on,value:on?1:0};
+c.pollController(0);button(1,true);button(12,true);button(14,true);button(7,true);c.pollController(10);
+assert.deepEqual(powers,['hover','shield'],'Circle held must not swallow vehicle power inputs');
+assert.equal(shots,0,'accelerating car cannot shoot');assert.equal(flight,0,'car D-pad must not invoke character flight');
+c.pollController(20);assert.equal(powers.length,2,'powers trigger once per press');
+button(1,false);button(12,false);button(14,false);c.pollController(30);wheel.classList.add('open');button(1,true);c.pollController(40);assert.equal(wheel.classList.contains('open'),false,'Circle still closes menu in car');assert.equal(targets,0);
+// Execute the real authorization and input cleanup functions, with renderer-independent state.
+const drive=createDivineDriveState();drive.divine=true;
+Object.assign(c,{divineDrive:drive,devilMode:false,feedback(){},toggleDivineHover,activateDivineShield,carBoostUntil:0});
+vm.runInContext(source.slice(source.indexOf('function carPower(action){'),source.indexOf('\nfunction stopCarMotion()')),c);
+c.carPower('shield');assert.equal(drive.shieldTime,4);c.devilMode=true;drive.shieldTime=0;c.carPower('shield');assert.equal(drive.shieldTime,0,'Satan cannot activate JC shield');
+Object.assign(c,{holdWheelGesture:null,keys:new Set(['w','Shift']),analog:{x:1,y:1},touchStick:{x:1,y:1},touchLookStick:{x:1,y:1},dragging:true,lookPointer:1,touchGestureStart:{},stickPointer:1,lookStickPointer:1,hud:{querySelector:()=>({style:{transform:'active'}})}});
+vm.runInContext(source.slice(source.indexOf('function stopCarMotion(){'),source.indexOf('\n',source.indexOf('function stopCarMotion(){'))),c);
+vm.runInContext(source.slice(source.indexOf('function resetInput('),source.indexOf('\n',source.indexOf('function resetInput('))),c);
+drive.speed=40;drive.vx=5;drive.vz=40;drive.boosting=true;c.carBoostUntil=2000;c.resetInput();
+assert.equal(drive.speed,0);assert.equal(drive.vx,0);assert.equal(drive.vz,0);assert.equal(c.carBoostUntil,0);assert.equal(c.keys.size,0);assert.equal(c.touchStick.y,0);
+// Exercise the actual frame's device arbitration, retaining the physics implementation.
+const start=source.indexOf('    const padDrive=standardController.state.connected?standardController.state:null;');
+const end=source.indexOf('    const dx=velocity.x*dt',start);
+const velocity={set(x,y,z){Object.assign(this,{x,y,z});}};
+const d=vm.createContext({standardController:{state:{connected:false}},keys:new Set(['w','d']),THREE:{MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(b,v))}},touchStick:{x:0,y:0},analog:{x:0,y:0},stickAxis:v=>v,braking:false,divineDrive:createDivineDriveState(0),driveInput:{},now:1000,carBoostUntil:0,devilMode:false,stepDivineDrive,dt:1/60,velocity,carHeading:0});
+for(let i=0;i<60;i++)vm.runInContext('{'+source.slice(start,end)+'}',d);
+assert.ok(velocity.x>0,'D steers right from north');assert.ok(d.carHeading>0);assert.equal(d.driveInput.throttle,1);
+d.keys=new Set();d.standardController.state={connected:true,gas:0,brake:1,held:[]};d.divineDrive.speed=20;vm.runInContext('{'+source.slice(start,end)+'}',d);assert.equal(d.driveInput.throttle,0);assert.equal(d.driveInput.brake,1,'L2 brakes while moving forward');
+d.divineDrive.speed=0;vm.runInContext('{'+source.slice(start,end)+'}',d);assert.equal(d.driveInput.throttle,-1,'L2 reverses from rest');assert.equal(d.driveInput.brake,0);
+console.log('PASS actual vehicle wiring: controller cancel/menu routing, power edges, faction authorization, blur cleanup, steering direction, trigger brake/reverse');
+
+// Run the real rival-attack callback so shield coverage reaches player damage.
+const attackStart=source.indexOf('onAttack:({side,position,target,ability,damage=9})=>{')+'onAttack:'.length;
+const attackEnd=source.indexOf(',onStatus:text=>feedback(text)',attackStart);
+const attackContext=vm.createContext({THREE:{Vector3:class{constructor(){this.x=0;this.y=2;this.z=0;}}},performance:{now:()=>1000},ringAt(){},traceWeaponShot(){},shieldUntil:0,sanctuaryUntil:0,drivingCar:true,devilMode:false,divineDrive:{shieldTime:2},feedback(){},grace:100,player:{position:{x:0,y:0,z:0}},velocity:{x:0,z:0},sinCityBalance:{record(){}},npcSystem:null,Math});
+const attack=vm.runInContext('('+source.slice(attackStart,attackEnd)+')',attackContext);
+const attackPosition={x:1,y:0,z:0,clone(){return {add(){return this;}};}};
+attack({side:'satan',position:attackPosition});assert.equal(attackContext.grace,100,'active shield blocks rival damage');assert.equal(attackContext.velocity.x,0,'active shield blocks knockback');
+attackContext.divineDrive.shieldTime=0;attack({side:'satan',position:attackPosition});assert.equal(attackContext.grace,91,'damage resumes after shield expires');
+attackContext.divineDrive.shieldTime=2;attackContext.devilMode=true;attack({side:'satan',position:attackPosition});assert.equal(attackContext.grace,82,'Satan cannot retain JC shield immunity');
+console.log('PASS actual rival attack callback: shield damage/knockback isolation and expiry/faction gates');
+class Vector {constructor(x=0,y=0,z=0){Object.assign(this,{x,y,z});}clone(){return new Vector(this.x,this.y,this.z);}multiplyScalar(s){this.x*=s;this.y*=s;this.z*=s;return this;}set(x,y,z){Object.assign(this,{x,y,z});return this;}}
+let summoned=0;
+const carContext=vm.createContext({THREE:{Vector3:Vector},player:{position:new Vector(0,0,0),visible:true},jcCar:{position:new Vector(0,4,0),rotation:{y:Math.PI/2},userData:{hoverHeight:4}},drivingCar:false,carHeading:0,yaw:1,flightHeight:0,divineDrive:createDivineDriveState(),stopCarMotion(){},hud:{classList:{add(){},remove(){},toggle(){}}},hypersonic:true,glide:true,diving:true,devilMode:false,realisticAvatar:{visible:true},flying:true,velocity:new Vector(),feedback(){},carApproach:null,groundAt:()=>0,blockedAt:()=>false,game:{traffic:{vehicleAt:()=>false}},performance:{now:()=>1000},terrainY:0,lastGround:0,callCar:()=>summoned++});
+vm.runInContext(source.slice(source.indexOf('function toggleCar(){'),source.indexOf('\nlet cameraDistance=')),carContext);
+carContext.toggleCar();assert.equal(carContext.drivingCar,true);assert.equal(carContext.divineDrive.divine,true,'entry immediately grants JC power auth');assert.equal(carContext.carHeading,0,'entry derives heading from car rather than camera');assert.equal(carContext.hypersonic,false);assert.equal(carContext.flying,false);
+carContext.toggleCar();assert.equal(carContext.drivingCar,false);assert.equal(carContext.player.position.y,4,'hover exit preserves safe altitude');assert.equal(carContext.flying,true,'exiting hover gives JC flight, avoiding fall');
+carContext.player.position.x=50;carContext.toggleCar();assert.equal(summoned,1,'enter from afar still summons the car');
+carContext.player.position.set(0,4,0);carContext.drivingCar=true;carContext.blockedAt=()=>true;carContext.toggleCar();assert.equal(carContext.drivingCar,true,'blocked exit remains seated');
+console.log('PASS actual car entry/exit: immediate power authorization, independent heading, safe hover exit, blocked exit, distant summon');
+const heightStart=source.indexOf('    const carGround=groundAt(player.position.x,player.position.z),heightDelta=');
+const heightEnd=source.indexOf('    if(Math.abs(lookX)',heightStart);
+const heightContext=vm.createContext({player:{position:{x:0,z:0}},groundAt:()=>0,flightHeight:12,divineDrive:{hoverHeight:4},jcCar:{userData:{}},flying:false,velocity:{y:0},blockedAt:(x,y,z,r)=>y>=7&&y<=9&&r===2.2,Math});
+const heightCode='{'+source.slice(heightStart,heightEnd)+'}';
+vm.runInContext(heightCode,heightContext);assert.equal(heightContext.flightHeight,12,'vertical sweep catches obstacle between old and target altitude');assert.equal(heightContext.divineDrive.hoverHeight,12,'blocked lowering retains safe height');
+heightContext.blockedAt=()=>false;heightContext.divineDrive.hoverHeight=4;vm.runInContext(heightCode,heightContext);assert.equal(heightContext.flightHeight,4,'descent resumes after moving clear');assert.equal(heightContext.jcCar.userData.hoverHeight,4);
+heightContext.divineDrive.hoverHeight=12;heightContext.blockedAt=(x,y)=>y>=7&&y<=9;vm.runInContext(heightCode,heightContext);assert.equal(heightContext.flightHeight,4,'upward sweep catches overhang too');
+console.log('PASS actual hover vertical sweep: blocked descent, clear descent resumes, overhang ascent guard');

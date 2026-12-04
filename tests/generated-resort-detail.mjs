@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import * as THREE from '../three.module.js';
+import {deriveResortMaterialPixels,resortDetailFamily,applyGeneratedResortDetail,requestGeneratedResortDetail} from '../generated-resort-detail.js';
+const width=96,height=96,pixels=new Uint8ClampedArray(width*height*4);for(let p=0;p<width*height;p++)pixels.set([205,192,167,255],p*4);
+const rect=(x,y,w,h,color)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)pixels.set(color,(yy*width+xx)*4);};
+rect(12,12,20,25,[37,57,74,255]);rect(55,14,18,23,[46,68,84,255]);rect(0,70,96,2,[30,30,30,255]);
+const result=deriveResortMaterialPixels(pixels,width,height,{family:2});assert.equal(result.components.length,2,'window patches are identified without treating a mortar seam as glass');assert(result.coverage>.08&&result.coverage<.15);
+const index=(x,y)=>(y*width+x)*4;assert(result.roughness[index(20,20)]<result.roughness[index(40,40)],'pane reflects more sharply than stone');assert.equal(result.emissive[index(50,70)],0,'mortar never emits');assert.equal(result.emissive[index(13,13)],0,'window borders never emit');assert(result.emissive[index(20,20)]>0,'pane interior can emit');
+assert.equal(result.normal[index(20,20)],128,'flat pane remains flat');assert(result.normal[index(14,20)]!==128,'only construction edge carries a shallow recess normal');
+assert.deepEqual(result,deriveResortMaterialPixels(pixels,width,height,{family:2}),'segmentation and occupancy are stable');assert.throws(()=>deriveResortMaterialPixels(pixels,1,1));
+const darkFacade=new Uint8ClampedArray(width*height*4);for(let p=0;p<width*height;p++)darkFacade.set([56,54,51,255],p*4);
+darkFacade.set([240,184,91,255],index(16,16));const gridded=deriveResortMaterialPixels(darkFacade,width,height,{family:4,windowGrid:true});assert.equal(gridded.components.length,12,'the authored bay/floor contract separates windows even in connected dark cladding');assert.equal(gridded.panes[0],0,'outer dark stone is not mistaken for a pane');assert(gridded.coverage<.35,'the dark facade does not become one luminous wall');assert.equal(gridded.normal[index(16,16)],128,'a photographed lamp creates no recess inside its pane');
+assert.equal(resortDetailFamily({kind:'pyramid'}),0);assert.equal(resortDetailFamily({kind:'curved-gold'}),5);assert.equal(resortDetailFamily({kind:'castle',materialFamily:4}),4);
+const material=new THREE.MeshStandardMaterial(),map=new THREE.Texture(),detail={map,normalMap:new THREE.Texture(),roughnessMap:new THREE.Texture(),emissiveMap:new THREE.Texture(),metalness:.2,family:0,name:'test',paneCoverage:.2};assert(applyGeneratedResortDetail(material,detail));assert.equal(material.map,map);assert.equal(material.roughness,1);assert(material.userData.generatedResortDetail);
+const glass=new THREE.MeshPhysicalMaterial();glass.userData.architecturalGlass=true;assert.equal(applyGeneratedResortDetail(glass,detail),false,'the true transmissive door surface is not overwritten');
+const pendingMaterial=new THREE.MeshStandardMaterial(),upgrade=requestGeneratedResortDetail(pendingMaterial,{kind:'pyramid'},{delay:1});pendingMaterial.dispose();assert.equal(await upgrade,false,'a streamed-away/disposed material does not start image work');
+console.log(JSON.stringify({pass:true,panes:result.components.length,coverage:result.coverage,tests:'segmentation, material response, joint-only relief, emission borders, disposal, true glass preservation'}));

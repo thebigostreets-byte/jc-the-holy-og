@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 84" role="img" aria-labelledby="title desc">
+ <title id="title">iLLCo Games</title><desc id="desc">by iLLCo-AI</desc>
+ <g fill="none" stroke="#e8c78f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M22 25h24c8 0 12 8 15 23l2 9c2 9-5 13-11 7l-10-9H26l-10 9C10 70 3 66 5 57l2-9c3-15 7-23 15-23Z" fill="#101820"/>
+  <path d="M21 36v14m-7-7h14"/>
+  <circle cx="45" cy="38" r="2.5" fill="#e8c78f" stroke="none"/><circle cx="52" cy="47" r="2.5" fill="#e8c78f" stroke="none"/>
+ </g>
+ <text x="78" y="40" font-family="Arial,Helvetica,sans-serif" font-size="35" font-weight="800" letter-spacing="-.7" fill="#f5f1e9">iLLCo <tspan fill="#e8c78f">Games</tspan></text>
+ <text x="80" y="66" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="500" letter-spacing=".6" fill="#d2d1ca">by iLLCo-AI</text>
+</svg>

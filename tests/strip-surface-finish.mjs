@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import * as THREE from '../three.module.js';
+import {BELLAGIO_PARIS_TILE,createNightAsphalt,isBellagioParisTile} from '../strip-surface-finish.js';
+import {isPointWithinRoadway,roadWidth} from '../city-roads.js';
+
+assert.equal(BELLAGIO_PARIS_TILE,'C15_R14');
+assert.equal(isBellagioParisTile('C15_R14'),true,'Bellagio and Paris use their shared mapped city tile');
+assert.equal(isBellagioParisTile('C15_R13'),false,'the wet finish stays out of the neighboring tile');
+assert.equal(isBellagioParisTile('C15_R15'),false,'the wet finish stays out of the neighboring tile');
+const map=new THREE.Texture(),normal=new THREE.Texture(),roughness=new THREE.Texture();
+const source=new THREE.MeshStandardMaterial({color:0xffffff,map,normalMap:normal,roughnessMap:roughness,roughness:.82});
+const finish=createNightAsphalt(source);
+assert.ok(finish.isMeshPhysicalMaterial,'the strip roadway uses a physical clearcoat material');
+assert.equal(finish.map,map);assert.equal(finish.normalMap,normal);assert.equal(finish.roughnessMap,roughness);
+assert.ok(finish.roughness<source.roughness&&finish.clearcoat>.6,'the road finish gives night lighting a broad damp reflection response');
+const segment={x1:0,z1:0,x2:0,z2:20,width:roadWidth('MAJOR STREET')};
+assert.equal(isPointWithinRoadway(segment,0,8),true,'road collision remains driven by the existing mapped roadway');
+assert.equal(isPointWithinRoadway(segment,20,8),false,'the finish does not enlarge the collision surface');
+finish.dispose();source.dispose();map.dispose();normal.dispose();roughness.dispose();
+console.log('PASS: Bellagio–Paris damp road finish is tile-scoped, reuses PBR maps, and preserves roadway collision.');

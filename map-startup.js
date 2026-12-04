@@ -1,11 +1,4 @@
 window.JC_BOOT_FAILED=false;
-window.jcOpenLiteFallback=function(reason){
- const url=new URL('./play-lite.html',location.href);
- url.searchParams.set('from','full3d');
- url.searchParams.set('reason',String(reason||'graphics').slice(0,80));
- url.searchParams.set('v','playerfirst-20261003j');
- location.replace(url.href);
-};
 window.jcReleaseGraphics=function(){
  try{
   window.studio?.renderer?.forceContextLoss?.();
@@ -26,50 +19,15 @@ window.jcCanOpenGraphics=function(){
   return true;
  }catch{return false;}
 };
-function jcPlayableReady(){
- // The city engine object exists before tiles finish downloading. Never
- // mistake it for a visible scene, or dismiss a still-needed recovery overlay.
- const play=new URLSearchParams(location.search).get('play')==='1';
- return play?!!window.JC_PLAYER_READY:!!window.JC_CITY_READY;
-}
 window.jcLoadingRecovery=function(message){
- if(jcPlayableReady()){
-  console.warn('JC background failure (3D retained):',message);
-  document.getElementById('jcRecovery')?.remove();
-  window.JC_BOOT_FAILED=false;
-  return;
- }
  window.JC_BOOT_FAILED=true;
- let recovery=document.getElementById('jcRecovery');if(recovery){recovery.querySelector('p').textContent=message;const fallback=recovery.querySelector('[data-lite-fallback]');if(fallback)fallback.onclick=()=>window.jcOpenLiteFallback(message);return;}
+ let recovery=document.getElementById('jcRecovery');if(recovery){recovery.querySelector('p').textContent=message;return;}
  recovery=document.createElement('div');recovery.id='jcRecovery';recovery.style.cssText='position:fixed;inset:0;z-index:999;background:#091018ed;color:white;display:grid;place-content:center;padding:24px;text-align:center;font:16px Arial;gap:16px';
  const text=document.createElement('p');text.textContent=message;recovery.append(text);
- const retry=document.createElement('button');retry.textContent='Close 3D context and retry';retry.onclick=()=>{window.jcReleaseGraphics();const url=new URL(location.href);url.searchParams.set('retry3d',Date.now().toString());url.searchParams.set('v','playerfirst-20261003j');location.replace(url.href);};recovery.append(retry);const lite=document.createElement('button');lite.dataset.liteFallback='1';lite.textContent='Open mobile/lite play mode';lite.style.marginLeft='8px';lite.onclick=()=>window.jcOpenLiteFallback(message);recovery.append(lite);if(/WebGL|graphics|3D graphics|context/i.test(message)){setTimeout(()=>{if(window.JC_BOOT_FAILED)window.jcOpenLiteFallback(message);},1800);}
+ const retry=document.createElement('button');retry.textContent='Retry 3D graphics';retry.onclick=()=>{window.jcReleaseGraphics();const url=new URL(location.href);url.searchParams.set('retry3d',Date.now().toString());location.replace(url.href);};recovery.append(retry);
+ if(/WebGL/i.test(message)){const lite=document.createElement('a');lite.href='./play-lite.html';lite.textContent='Open lightweight 2D mode';lite.style.cssText='color:#f5d88c;text-decoration:underline;padding:8px';recovery.append(lite);}
  document.body.append(recovery);
 };
-// Optional textures, audio and secondary scripts must not kill an already rendered game.
-addEventListener('error',event=>{
- const target=event.target;
- if(target&&target!==window){console.warn('Nonfatal asset load failure',target.src||target.href||target.tagName);return;}
- const message=event.error?.message||event.message||'Unknown startup error';
- if(window.JC_PLAYER_READY||window.JC_CITY_READY){console.warn('Runtime error after 3D initialized',message);return;}
- console.error('JC preboot exception:',message);
- // Do not interrupt initialization for unrelated asynchronous errors.
-},true);
-addEventListener('unhandledrejection',event=>{
- const message=event.reason?.message||String(event.reason||'Unknown rejection');
- if(window.JC_PLAYER_READY||window.JC_CITY_READY){console.warn('Nonfatal background task failure',message);event.preventDefault();return;}
- console.error('JC preboot rejection:',message);
-});
-setTimeout(()=>{if(window.JC_BOOT_FAILED)return;const play=new URLSearchParams(location.search).get('play')==='1';if(!window.JC_CITY_READY||(play&&!window.JC_PLAYER_READY)){const stage=window.JC_BOOT_STAGE||(!window.JC_CITY_READY?'city':'player');window.jcLoadingRecovery('Full 3D startup is taking too long at '+stage+'. You can retry full 3D or choose lite mode.');}},45000);
-
-// An earlier asynchronous startup failure must not permanently obscure a later successful scene.
-const jcRecoveryCleanup=setInterval(()=>{
- if(jcPlayableReady()){
-  const recovery=document.getElementById('jcRecovery');
-  if(recovery&&!/lost its graphics connection|could not start WebGL/i.test(recovery.textContent||'')){
-   recovery.remove();window.JC_BOOT_FAILED=false;
-  }
-  clearInterval(jcRecoveryCleanup);
- }
-},500);
-setTimeout(()=>clearInterval(jcRecoveryCleanup),120000);
+addEventListener('error',event=>{if(window.JC_BOOT_FAILED)return;if(event.error||event.target?.tagName==='SCRIPT'){if(event.message?.includes('WebGL'))window.jcLoadingRecovery(`JC could not create a WebGL graphics connection (${event.message}). Close other 3D tabs and retry.`);else{const source=event.target?.src||event.filename||'unknown script';const detail=event.message&&event.message!=='Script error.'?event.message:`Could not load ${source}`;window.jcLoadingRecovery(`The 3D game could not start: ${detail}${event.lineno?` (${source}:${event.lineno})`:''}`);}}},true);
+addEventListener('unhandledrejection',event=>{if(!window.JC_BOOT_FAILED){const reason=event.reason,detail=reason?.message||String(reason||'unknown error');window.jcLoadingRecovery(`The city could not finish loading: ${detail}`);}});
+setTimeout(()=>{if(window.JC_BOOT_FAILED)return;const play=new URLSearchParams(location.search).get('play')==='1';if(!window.JC_CITY_READY||(play&&!window.JC_PLAYER_READY))window.jcLoadingRecovery('The city is still loading. Check your connection and retry full 3D.');},45000);
